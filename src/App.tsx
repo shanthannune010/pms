@@ -1,27 +1,52 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-
-const queryClient = new QueryClient();
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { ToastProvider } from "@/contexts/ToastContext";
+import { Login } from "@/components/auth/Login";
+import { ForgotPassword } from "@/components/auth/ForgotPassword";
+import { ResetPassword } from "@/components/auth/ResetPassword";
+import { Dashboard } from "@/pages/Dashboard";
+import { DashboardHome } from "@/pages/DashboardHome";
+import { UsersList } from "@/components/users/UsersList";
+import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
+  <BrowserRouter>
+    <AuthProvider>
+      <ToastProvider>
         <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
+          
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<DashboardHome />} />
+            <Route
+              path="users"
+              element={
+                <ProtectedRoute allowedRoles={['super_admin']}>
+                  <UsersList />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="properties" element={<div className="p-6">Properties (Coming Soon)</div>} />
+            <Route path="reservations" element={<div className="p-6">Reservations (Coming Soon)</div>} />
+            <Route path="reports" element={<div className="p-6">Reports (Coming Soon)</div>} />
+            <Route path="settings" element={<div className="p-6">Settings (Coming Soon)</div>} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+      </ToastProvider>
+    </AuthProvider>
+  </BrowserRouter>
 );
 
 export default App;

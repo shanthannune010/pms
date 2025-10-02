@@ -1,73 +1,177 @@
-# Welcome to your Lovable project
+# Property Management System - Frontend Prototype
 
-## Project info
+A fully interactive, responsive frontend prototype for a comprehensive Property Management System built with React, TypeScript, and Tailwind CSS.
 
-**URL**: https://lovable.dev/projects/bc3e66f5-f048-4842-bd3f-85350908c83e
+## 🚀 Features
 
-## How can I edit this code?
+### ✅ Complete Authentication System
+- **Login Page** with validation and demo credentials
+- **Forgot Password Flow** (3-step process)
+- **Reset Password** with strength requirements
+- Protected routes with role-based access
 
-There are several ways of editing your application.
+### 👥 User Management (Super Admin Only)
+- **Users List** with search, filters, and pagination
+- **Add User Modal** with role-specific fields
+- **Edit User Modal** with property assignments
+- **View User Details** with complete information
+- **Delete Confirmation** with safety checks
+- **5 User Roles:**
+  - Super Admin (Purple badge)
+  - General Manager (Blue badge)
+  - Reservation Manager (Teal badge)
+  - Owner (Green badge)
+  - Staff (Gray badge)
 
-**Use Lovable**
+### 🎨 Design Features
+- Modern, clean, minimal design system
+- Fully responsive (mobile, tablet, desktop)
+- Smooth animations and transitions
+- Role-specific badge colors
+- Dark sidebar with modern aesthetics
+- Beautiful gradient backgrounds
+- Toast notifications for all actions
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/bc3e66f5-f048-4842-bd3f-85350908c83e) and start prompting.
+### 📱 Responsive Design
+- **Mobile (320px+):** Card layouts, hamburger menu, full-width forms
+- **Tablet (768px+):** Hybrid layouts, collapsible sidebar
+- **Desktop (1024px+):** Full tables, persistent sidebar
 
-Changes made via Lovable will be committed automatically to this repo.
+## 🔐 Demo Credentials
 
-**Use your preferred IDE**
+Use these credentials to test different role experiences:
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+```
+Super Admin:
+Email: superadmin@pms.com
+Password: admin123
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+General Manager:
+Email: manager@pms.com
+Password: manager123
 
-Follow these steps:
+Reservation Manager:
+Email: reservations@pms.com
+Password: reservations123
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Owner:
+Email: owner@pms.com
+Password: owner123
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+Staff:
+Email: staff@pms.com
+Password: staff123
 ```
 
-**Edit a file directly in GitHub**
+## 🛠️ Tech Stack
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+- **Framework:** React 18 with TypeScript
+- **Styling:** Tailwind CSS with custom design system
+- **Icons:** Lucide React
+- **Routing:** React Router v6
+- **State Management:** React Context API
+- **Build Tool:** Vite
+- **UI Components:** Custom components + shadcn/ui
 
-**Use GitHub Codespaces**
+## 📁 Project Structure
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+```
+src/
+├── components/
+│   ├── auth/              # Login, ForgotPassword, ResetPassword
+│   ├── common/            # Reusable UI components
+│   ├── layout/            # Navbar, Sidebar, ProtectedRoute
+│   └── users/             # User management components
+├── contexts/              # Auth and Toast contexts
+├── data/                  # Dummy data and utilities
+├── pages/                 # Main page components
+└── App.tsx               # Routing configuration
+```
 
-## What technologies are used for this project?
+## 🎯 Key Implementation Details
 
-This project is built with:
+### Design System
+All colors are defined using HSL in `src/index.css`:
+- Primary: Modern Blue
+- Success: Green
+- Warning: Amber
+- Danger: Red
+- Role-specific colors for badges
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### State Management
+- **AuthContext:** Manages authentication state
+- **ToastContext:** Handles notification system
+- **LocalStorage:** Persists user session
 
-## How can I deploy this project?
+### Dummy Data
+- 25+ realistic user records
+- 7 property locations
+- Role-based property assignments
+- Realistic phone numbers and dates
 
-Simply open [Lovable](https://lovable.dev/projects/bc3e66f5-f048-4842-bd3f-85350908c83e) and click on Share -> Publish.
+## 🚦 Getting Started
 
-## Can I connect a custom domain to my Lovable project?
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-Yes, you can!
+2. **Start development server:**
+   ```bash
+   npm run dev
+   ```
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+3. **Access the app:**
+   Open [http://localhost:8080](http://localhost:8080)
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+4. **Login:**
+   Use any of the demo credentials above
+
+## 📋 Available Routes
+
+- `/login` - Login page
+- `/forgot-password` - Password recovery
+- `/reset-password` - Set new password
+- `/dashboard` - Dashboard home (all roles)
+- `/users` - User management (super admin only)
+- `/properties` - Properties (coming soon)
+- `/reservations` - Reservations (coming soon)
+- `/reports` - Reports (coming soon)
+- `/settings` - Settings (coming soon)
+
+## ✨ Features Showcase
+
+### User Management
+- ✅ Real-time search across name, email, phone
+- ✅ Filter by role and status
+- ✅ Sort by clicking column headers
+- ✅ Toggle user status (active/inactive)
+- ✅ Pagination with items-per-page selector
+- ✅ Role-based property assignment
+- ✅ Password setup options (invitation vs manual)
+- ✅ Form validation with error messages
+- ✅ Confirmation dialogs for destructive actions
+
+### UI/UX
+- ✅ Loading states on all async actions
+- ✅ Success/error toast notifications
+- ✅ Smooth modal animations
+- ✅ Hover effects and transitions
+- ✅ Empty states for no data
+- ✅ Mobile-optimized card layouts
+- ✅ Keyboard navigation support
+
+## 🎨 Customization
+
+The design system is highly customizable through:
+- `src/index.css` - Color tokens and animations
+- `tailwind.config.ts` - Extended theme configuration
+- Component variants in button.tsx and other UI components
+
+## 📄 License
+
+This is a prototype/demo project for evaluation purposes.
+
+---
+
+Built with ❤️ using React, TypeScript, and Tailwind CSS
