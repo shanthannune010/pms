@@ -7,6 +7,8 @@ import { ResetPassword } from "@/components/auth/ResetPassword";
 import { Dashboard } from "@/pages/Dashboard";
 import { DashboardHome } from "@/pages/DashboardHome";
 import { UsersList } from "@/components/users/UsersList";
+import Properties from "@/pages/Properties";
+import CreateProperty from "@/pages/CreateProperty";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 
 const App = () => (
@@ -36,7 +38,8 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
-            <Route path="properties" element={<div className="p-6">Properties (Coming Soon)</div>} />
+            <Route path="properties" element={<Properties />} />
+            <Route path="properties/new" element={<CreateProperty />} />
             <Route path="reservations" element={<div className="p-6">Reservations (Coming Soon)</div>} />
             <Route path="reports" element={<div className="p-6">Reports (Coming Soon)</div>} />
             <Route path="settings" element={<div className="p-6">Settings (Coming Soon)</div>} />
