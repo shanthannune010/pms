@@ -102,34 +102,72 @@ export const LocationStep: React.FC<LocationStepProps> = ({ data, onChange }) =>
               />
             </div>
           </div>
+
+          {/* Map Preview */}
+          <div className="mt-4">
+            <Label>Map Preview</Label>
+            <div className="mt-2 aspect-video bg-muted rounded-lg border border-border overflow-hidden">
+              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                <div className="text-center">
+                  <svg className="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <p className="text-sm">Interactive map will display here</p>
+                  <p className="text-xs mt-1">{location.city}, {location.state}</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <Label htmlFor="latitude">Latitude</Label>
-            <Input
-              id="latitude"
-              type="number"
-              step="0.000001"
-              value={location.latitude || ''}
-              onChange={(e) =>
-                onChange({ ...data, location: { ...location, latitude: parseFloat(e.target.value) } })
-              }
-              placeholder="25.7617"
-            />
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="latitude">Latitude</Label>
+              <Input
+                id="latitude"
+                type="number"
+                step="0.000001"
+                value={location.latitude || ''}
+                onChange={(e) =>
+                  onChange({ ...data, location: { ...location, latitude: parseFloat(e.target.value) } })
+                }
+                placeholder="25.7617"
+              />
+            </div>
+            <div>
+              <Label htmlFor="longitude">Longitude</Label>
+              <Input
+                id="longitude"
+                type="number"
+                step="0.000001"
+                value={location.longitude || ''}
+                onChange={(e) =>
+                  onChange({ ...data, location: { ...location, longitude: parseFloat(e.target.value) } })
+                }
+                placeholder="-80.1918"
+              />
+            </div>
           </div>
+
+          {/* Map Preview for Coordinates */}
           <div>
-            <Label htmlFor="longitude">Longitude</Label>
-            <Input
-              id="longitude"
-              type="number"
-              step="0.000001"
-              value={location.longitude || ''}
-              onChange={(e) =>
-                onChange({ ...data, location: { ...location, longitude: parseFloat(e.target.value) } })
-              }
-              placeholder="-80.1918"
-            />
+            <Label>Map Preview</Label>
+            <div className="mt-2 aspect-video bg-muted rounded-lg border border-border overflow-hidden">
+              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                <div className="text-center">
+                  <svg className="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <p className="text-sm">Interactive map will display here</p>
+                  {location.latitude && location.longitude && (
+                    <p className="text-xs mt-1">Lat: {location.latitude}, Lng: {location.longitude}</p>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}

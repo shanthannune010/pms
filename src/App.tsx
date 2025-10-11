@@ -9,6 +9,7 @@ import { DashboardHome } from "@/pages/DashboardHome";
 import { UsersList } from "@/components/users/UsersList";
 import Properties from "@/pages/Properties";
 import CreateProperty from "@/pages/CreateProperty";
+import { PropertyDetails } from "@/components/properties/PropertyDetails";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 
 const App = () => (
@@ -40,6 +41,7 @@ const App = () => (
             />
             <Route path="properties" element={<Properties />} />
             <Route path="properties/new" element={<CreateProperty />} />
+            <Route path="properties/:id" element={<PropertyDetails />} />
             <Route path="reservations" element={<div className="p-6">Reservations (Coming Soon)</div>} />
             <Route path="reports" element={<div className="p-6">Reports (Coming Soon)</div>} />
             <Route path="settings" element={<div className="p-6">Settings (Coming Soon)</div>} />

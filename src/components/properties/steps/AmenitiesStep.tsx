@@ -84,38 +84,56 @@ export const AmenitiesStep: React.FC<AmenitiesStepProps> = ({ data, onChange }) 
                 className="p-4 flex justify-between items-center cursor-pointer hover:bg-muted/50"
                 onClick={() => toggleCategory(category.category)}
               >
-                <div>
-                  <h3 className="font-semibold text-foreground">{category.category}</h3>
-                  <p className="text-sm text-muted-foreground">
-                    {selectedCount} of {category.items.length} selected
-                  </p>
+                <div className="flex items-center gap-2 flex-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="p-0 h-auto hover:bg-transparent"
+                  >
+                    <svg
+                      className={`w-5 h-5 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </Button>
+                  <div>
+                    <h3 className="font-semibold text-foreground">{category.category}</h3>
+                    <p className="text-sm text-muted-foreground">
+                      {selectedCount} of {category.items.length} selected
+                    </p>
+                  </div>
                 </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    selectAll(category.category);
-                  }}
-                >
-                  {selectedCount === category.items.length ? 'Deselect All' : 'Select All'}
-                </Button>
               </div>
 
               {isExpanded && (
-                <div className="p-4 pt-0 grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {category.items.map((amenity) => (
-                    <div key={amenity} className="flex items-center space-x-2">
-                      <Checkbox
-                        id={amenity}
-                        checked={selectedAmenities.includes(amenity)}
-                        onCheckedChange={() => toggleAmenity(amenity)}
-                      />
-                      <Label htmlFor={amenity} className="text-sm cursor-pointer">
-                        {amenity}
-                      </Label>
-                    </div>
-                  ))}
+                <div className="p-4 pt-0 space-y-3">
+                  <div className="flex items-center space-x-2 pb-2 border-b border-border">
+                    <Checkbox
+                      id={`select-all-${category.category}`}
+                      checked={selectedCount === category.items.length}
+                      onCheckedChange={() => selectAll(category.category)}
+                    />
+                    <Label htmlFor={`select-all-${category.category}`} className="text-sm font-medium cursor-pointer">
+                      Select All
+                    </Label>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {category.items.map((amenity) => (
+                      <div key={amenity} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={amenity}
+                          checked={selectedAmenities.includes(amenity)}
+                          onCheckedChange={() => toggleAmenity(amenity)}
+                        />
+                        <Label htmlFor={amenity} className="text-sm cursor-pointer">
+                          {amenity}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

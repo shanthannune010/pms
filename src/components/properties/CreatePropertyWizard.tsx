@@ -52,7 +52,7 @@ export const CreatePropertyWizard: React.FC = () => {
   };
 
   const handleSaveDraft = () => {
-    showToast({ message: 'Draft saved successfully', type: 'success' });
+    showToast('success', 'Draft saved successfully');
   };
 
   const handlePublish = () => {
@@ -67,7 +67,7 @@ export const CreatePropertyWizard: React.FC = () => {
     };
     
     addProperty(newProperty);
-    showToast({ message: 'Property published successfully', type: 'success' });
+    showToast('success', 'Property published successfully');
     navigate('/properties');
   };
 
