@@ -24,11 +24,23 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
   const { showToast } = useToastContext();
   const [formData, setFormData] = useState(data);
 
+  // Update formData when data changes
+  React.useEffect(() => {
+    if (data) {
+      setFormData(data);
+    }
+  }, [data]);
+
   const handleSave = () => {
     onSave(formData);
     showToast('success', `${section} updated successfully`);
     onClose();
   };
+
+  // Don't render if no data
+  if (!formData) {
+    return null;
+  }
 
   const renderFields = () => {
     switch (section) {
