@@ -54,7 +54,7 @@ export const PropertiesList: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Filters and Actions */}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center mt-4">
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
         <div className="relative w-full sm:w-96">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input

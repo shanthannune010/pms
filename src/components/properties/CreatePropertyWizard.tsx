@@ -12,7 +12,7 @@ import { Property } from '@/data/propertyData';
 import { useNavigate } from 'react-router-dom';
 import { useToastContext } from '@/contexts/ToastContext';
 import { addProperty } from '@/data/propertyData';
-import { X, Sparkles } from 'lucide-react';
+import { X } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,7 +43,7 @@ export const CreatePropertyWizard: React.FC = () => {
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [showPublishSuccess, setShowPublishSuccess] = useState(false);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
-  const [sparkleStep, setSparkleStep] = useState<number | null>(null);
+  const [fireworkStep, setFireworkStep] = useState<number | null>(null);
   const [propertyData, setPropertyData] = useState<Partial<Property>>({
     name: '',
     listingType: 'entire_home',
@@ -56,10 +56,10 @@ export const CreatePropertyWizard: React.FC = () => {
   });
 
   useEffect(() => {
-    // Trigger sparkle animation when a step is completed
+    // Trigger firework animation when a step is completed
     if (completedSteps.includes(currentStep - 1) && currentStep > 1) {
-      setSparkleStep(currentStep - 1);
-      setTimeout(() => setSparkleStep(null), 600);
+      setFireworkStep(currentStep - 1);
+      setTimeout(() => setFireworkStep(null), 800);
     }
   }, [completedSteps, currentStep]);
 
@@ -127,7 +127,7 @@ export const CreatePropertyWizard: React.FC = () => {
                   <div className="flex flex-col items-center min-w-[80px] sm:min-w-[120px] relative z-10">
                     <div className="relative">
                       <div
-                        className={`w-12 h-12 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
+                        className={`w-12 h-12 rounded-full flex items-center justify-center font-semibold transition-all duration-300 relative ${
                           step.id === currentStep
                             ? 'bg-primary text-primary-foreground shadow-lg scale-110'
                             : step.id < currentStep
@@ -140,10 +140,14 @@ export const CreatePropertyWizard: React.FC = () => {
                         ) : (
                           step.id
                         )}
+                        {fireworkStep === step.id && (
+                          <>
+                            <div className="absolute inset-0 rounded-full border-2 border-success animate-firework" />
+                            <div className="absolute inset-0 rounded-full border-2 border-success animate-firework" style={{ animationDelay: '0.1s' }} />
+                            <div className="absolute inset-0 rounded-full border-2 border-success animate-firework" style={{ animationDelay: '0.2s' }} />
+                          </>
+                        )}
                       </div>
-                      {sparkleStep === step.id && (
-                        <Sparkles className="w-6 h-6 text-success absolute -top-1 -right-1 animate-sparkle" />
-                      )}
                     </div>
                     <span className={`text-xs mt-2 text-center px-1 ${
                       step.id === currentStep ? 'font-semibold text-foreground' : 'text-muted-foreground'
@@ -152,10 +156,10 @@ export const CreatePropertyWizard: React.FC = () => {
                     </span>
                   </div>
                   {index < steps.length - 1 && (
-                    <div className="relative flex-1 flex items-center">
+                    <div className="relative flex-1 flex items-center -mx-1">
                       <div className={`w-full h-1 transition-all duration-500 ${
                         step.id < currentStep ? 'bg-success' : 'bg-muted'
-                      }`} />
+                      }`} style={{ marginTop: '-20px' }} />
                     </div>
                   )}
                 </React.Fragment>
@@ -166,7 +170,7 @@ export const CreatePropertyWizard: React.FC = () => {
       </div>
 
       {/* Step Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32">
         <StepComponent data={propertyData} onChange={setPropertyData} />
       </div>
 
