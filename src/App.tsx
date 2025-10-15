@@ -9,7 +9,7 @@ import { DashboardHome } from "@/pages/DashboardHome";
 import { UsersList } from "@/components/users/UsersList";
 import Properties from "@/pages/Properties";
 import CreateProperty from "@/pages/CreateProperty";
-import { PropertyDetails } from "@/components/properties/PropertyDetails";
+import { PropertyDetailsPage } from "@/components/properties/PropertyDetailsPage";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 
 const App = () => (
