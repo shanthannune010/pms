@@ -1,4 +1,18 @@
-export type PropertyType = 
+import property1 from '@/assets/property-1.jpg';
+import property2 from '@/assets/property-2.jpg';
+import property3 from '@/assets/property-3.jpg';
+import property4 from '@/assets/property-4.jpg';
+import property5 from '@/assets/property-5.jpg';
+import property6 from '@/assets/property-6.jpg';
+import property7 from '@/assets/property-7.jpg';
+import property8 from '@/assets/property-8.jpg';
+
+export const propertyImages = [
+  property1, property2, property3, property4, 
+  property5, property6, property7, property8
+];
+
+export type PropertyType =
   | 'apartment' | 'bungalow' | 'cabin' | 'castle' | 'house' 
   | 'aparthotel' | 'studio' | 'beach_house' | 'barn' | 'cottage' 
   | 'farm_stay' | 'guesthouse' | 'house_boat' | 'lodge' | 'loft' 
@@ -348,9 +362,7 @@ const generateProperties = (): Property[] => {
           applyToManual: true,
         },
       },
-      images: Array.from({ length: Math.floor(Math.random() * 6) + 4 }, (_, j) => 
-        `https://images.unsplash.com/photo-${1560184000000 + i * 100000 + j * 10000}?w=800&h=600&fit=crop`
-      ),
+      images: Array.from({ length: 6 }, (_, j) => propertyImages[(i + j) % propertyImages.length]),
       status: Math.random() > 0.2 ? 'listed' : 'unlisted',
       cleaningStatus: ['clean', 'in_progress', 'dirty'][Math.floor(Math.random() * 3)] as CleaningStatus,
       connectedChannels: ['airbnb', 'booking', 'vrbo'].slice(0, Math.floor(Math.random() * 3) + 1) as Channel[],

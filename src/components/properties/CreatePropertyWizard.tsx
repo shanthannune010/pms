@@ -76,28 +76,38 @@ export const CreatePropertyWizard: React.FC = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Stepper Header */}
-      <div className="bg-card border-b border-border sticky top-0 z-10">
+      <div className="bg-card border-b border-border sticky top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="py-4">
-            <div className="flex items-center justify-between">
+          <div className="py-6">
+            <div className="flex items-center justify-center">
               {steps.map((step, index) => (
                 <React.Fragment key={step.id}>
-                  <div className="flex flex-col items-center flex-1">
+                  <div className="flex flex-col items-center min-w-[80px] sm:min-w-[120px]">
                     <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold ${
+                      className={`w-12 h-12 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
                         step.id === currentStep
-                          ? 'bg-primary text-primary-foreground'
+                          ? 'bg-primary text-primary-foreground shadow-lg scale-110'
                           : step.id < currentStep
                           ? 'bg-success text-success-foreground'
                           : 'bg-muted text-muted-foreground'
                       }`}
                     >
-                      {step.id < currentStep ? '✓' : step.id}
+                      {step.id < currentStep ? (
+                        <span className="animate-scale-in">✓</span>
+                      ) : (
+                        step.id
+                      )}
                     </div>
-                    <span className="text-xs mt-1 hidden sm:block text-center">{step.title}</span>
+                    <span className={`text-xs mt-2 text-center px-1 ${
+                      step.id === currentStep ? 'font-semibold text-foreground' : 'text-muted-foreground'
+                    }`}>
+                      {step.title}
+                    </span>
                   </div>
                   {index < steps.length - 1 && (
-                    <div className={`flex-1 h-1 mx-2 ${step.id < currentStep ? 'bg-success' : 'bg-muted'}`} />
+                    <div className={`flex-1 h-1 mx-2 sm:mx-4 transition-all duration-500 ${
+                      step.id < currentStep ? 'bg-success' : 'bg-muted'
+                    }`} />
                   )}
                 </React.Fragment>
               ))}
@@ -107,12 +117,12 @@ export const CreatePropertyWizard: React.FC = () => {
       </div>
 
       {/* Step Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 250px)' }}>
         <StepComponent data={propertyData} onChange={setPropertyData} />
       </div>
 
       {/* Navigation Footer */}
-      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border">
+      <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border shadow-lg z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
             <Button variant="outline" onClick={handleSaveDraft}>

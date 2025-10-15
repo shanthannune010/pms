@@ -1,17 +1,29 @@
 import React, { useState } from 'react';
 import { Menu, Bell, ChevronDown, LogOut, User } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Avatar } from '@/components/common/Avatar';
 
 interface NavbarProps {
   onMenuClick: () => void;
 }
 
+const getPageTitle = (pathname: string): string => {
+  if (pathname === '/') return 'Dashboard';
+  if (pathname.startsWith('/users')) return 'Users';
+  if (pathname.startsWith('/properties/new')) return 'Add New Property';
+  if (pathname.startsWith('/properties/')) return 'Property Details';
+  if (pathname.startsWith('/properties')) return 'Properties';
+  return 'Dashboard';
+};
+
 export const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [showUserMenu, setShowUserMenu] = useState(false);
+  
+  const pageTitle = getPageTitle(location.pathname);
 
   const handleLogout = () => {
     logout();
@@ -28,7 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
           <Menu className="w-6 h-6" />
         </button>
         <h2 className="text-lg font-semibold text-foreground hidden sm:block">
-          Dashboard
+          {pageTitle}
         </h2>
       </div>
 

@@ -39,9 +39,9 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
-            <Route path="properties" element={<Properties />} />
-            <Route path="properties/new" element={<CreateProperty />} />
-            <Route path="properties/:id" element={<PropertyDetails />} />
+              <Route path="properties" element={<Properties />} />
+              <Route path="properties/new" element={<CreateProperty />} />
+              <Route path="properties/:id" element={<PropertyDetailsPage />} />
             <Route path="reservations" element={<div className="p-6">Reservations (Coming Soon)</div>} />
             <Route path="reports" element={<div className="p-6">Reports (Coming Soon)</div>} />
             <Route path="settings" element={<div className="p-6">Settings (Coming Soon)</div>} />
