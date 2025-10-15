@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Menu, Bell, ChevronDown, LogOut, User } from 'lucide-react';
+import { Bell, ChevronDown, LogOut, User } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Avatar } from '@/components/common/Avatar';
+import { SidebarTrigger } from '@/components/ui/sidebar';
 
 interface NavbarProps {
   onMenuClick: () => void;
@@ -33,12 +34,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
   return (
     <nav className="h-16 bg-card border-b border-border flex items-center justify-between px-4 lg:px-6">
       <div className="flex items-center gap-4">
-        <button
-          onClick={onMenuClick}
-          className="lg:hidden text-foreground hover:text-primary transition-colors"
-        >
-          <Menu className="w-6 h-6" />
-        </button>
+        <SidebarTrigger className="lg:hidden" />
         <h2 className="text-lg font-semibold text-foreground hidden sm:block">
           {pageTitle}
         </h2>

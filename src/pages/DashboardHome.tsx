@@ -14,7 +14,7 @@ export const DashboardHome: React.FC = () => {
   ];
 
   return (
-    <div className="p-4 lg:p-6 animate-fade-in">
+    <div className="animate-fade-in">
       <div className="mb-6">
         <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
           Welcome back, {user?.fullName}!

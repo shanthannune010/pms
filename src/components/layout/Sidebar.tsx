@@ -35,7 +35,7 @@ export const Sidebar: React.FC = () => {
   );
 
   return (
-    <ShadcnSidebar collapsible="icon" className="border-r border-sidebar-border">
+    <ShadcnSidebar collapsible="icon" variant="sidebar" className="border-r border-sidebar-border z-50">
       {/* Header with Logo and Toggle */}
       <SidebarHeader className="h-16 flex flex-row items-center justify-between px-4 border-b border-sidebar-border">
         <div className="flex items-center gap-2 min-w-0">

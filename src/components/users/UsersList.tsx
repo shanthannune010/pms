@@ -60,7 +60,7 @@ export const UsersList: React.FC = () => {
   };
 
   return (
-    <div className="p-4 lg:p-6 animate-fade-in">
+    <div className="animate-fade-in">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
         <div>
