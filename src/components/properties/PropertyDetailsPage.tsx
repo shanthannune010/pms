@@ -10,6 +10,7 @@ import {
   Calendar, Star, FileText, ChevronLeft, ChevronRight, X, Building2
 } from 'lucide-react';
 import { useToastContext } from '@/contexts/ToastContext';
+import { EditPropertyModal } from './EditPropertyModal';
 
 export const PropertyDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +19,9 @@ export const PropertyDetailsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState('details');
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editSection, setEditSection] = useState('');
+  const [editData, setEditData] = useState<any>(null);
 
   const property = properties.find(p => p.id === id);
 
@@ -48,6 +52,37 @@ export const PropertyDetailsPage: React.FC = () => {
 
   const prevImage = () => {
     setCurrentImageIndex((currentImageIndex - 1 + property.images.length) % property.images.length);
+  };
+
+  const handleEdit = (section: string, data: any) => {
+    setEditSection(section);
+    setEditData(data);
+    setEditModalOpen(true);
+  };
+
+  const handleSaveEdit = (data: any) => {
+    // In a real app, this would update the property data
+    console.log('Saving data:', data);
+  };
+
+  const handleViewScore = () => {
+    showToast('info', 'Property score details');
+  };
+
+  const handleViewScoreSummary = () => {
+    showToast('info', 'Property score summary');
+  };
+
+  const handleManageHomeowner = () => {
+    showToast('info', 'Manage homeowner');
+  };
+
+  const handleSearchAccount = () => {
+    showToast('info', 'Search for existing account');
+  };
+
+  const handleAddAccount = () => {
+    showToast('info', 'Add new homeowner account');
   };
 
   return (
@@ -151,7 +186,7 @@ export const PropertyDetailsPage: React.FC = () => {
                   <Home className="w-5 h-5" />
                   Property Information
                 </h3>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Property Information', property)}>
                   <Edit className="w-4 h-4 mr-2" />
                   Edit
                 </Button>
@@ -176,7 +211,7 @@ export const PropertyDetailsPage: React.FC = () => {
                   <MapPin className="w-5 h-5" />
                   Location
                 </h3>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Location', property)}>
                   <Edit className="w-4 h-4 mr-2" />
                   Edit
                 </Button>
@@ -204,7 +239,7 @@ export const PropertyDetailsPage: React.FC = () => {
                   <Users className="w-5 h-5" />
                   Rooms & Beds
                 </h3>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Rooms & Beds', property)}>
                   <Edit className="w-4 h-4 mr-2" />
                   Edit
                 </Button>
@@ -237,7 +272,7 @@ export const PropertyDetailsPage: React.FC = () => {
                   <Settings className="w-5 h-5" />
                   Amenities
                 </h3>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Amenities', property)}>
                   <Edit className="w-4 h-4 mr-2" />
                   Edit
                 </Button>
@@ -260,7 +295,7 @@ export const PropertyDetailsPage: React.FC = () => {
                   <DollarSign className="w-5 h-5" />
                   Pricing & Availability
                 </h3>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Pricing & Availability', property)}>
                   <Edit className="w-4 h-4 mr-2" />
                   Edit
                 </Button>
@@ -285,7 +320,7 @@ export const PropertyDetailsPage: React.FC = () => {
                   <FileText className="w-5 h-5" />
                   Description
                 </h3>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Description', property)}>
                   <Edit className="w-4 h-4 mr-2" />
                   Edit
                 </Button>
@@ -317,7 +352,7 @@ export const PropertyDetailsPage: React.FC = () => {
                   <Shield className="w-5 h-5" />
                   Policies
                 </h3>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Policies', property)}>
                   <Edit className="w-4 h-4 mr-2" />
                   Edit
                 </Button>
@@ -375,8 +410,8 @@ export const PropertyDetailsPage: React.FC = () => {
                 </span>
               </p>
               <div className="flex gap-2">
-                <Button variant="outline" size="sm" className="flex-1">View</Button>
-                <Button variant="outline" size="sm" className="flex-1">View Summary</Button>
+                <Button variant="outline" size="sm" className="flex-1" onClick={handleViewScore}>View</Button>
+                <Button variant="outline" size="sm" className="flex-1" onClick={handleViewScoreSummary}>View Summary</Button>
               </div>
             </div>
 
@@ -389,17 +424,17 @@ export const PropertyDetailsPage: React.FC = () => {
               {property.ownerId ? (
                 <div className="space-y-2">
                   <p className="text-sm text-foreground">Owner ID: {property.ownerId}</p>
-                  <Button variant="outline" size="sm" className="w-full">
+                  <Button variant="outline" size="sm" className="w-full" onClick={handleManageHomeowner}>
                     Manage
                   </Button>
                 </div>
               ) : (
                 <div className="space-y-2">
                   <p className="text-sm text-muted-foreground mb-3">No homeowner assigned</p>
-                  <Button variant="outline" size="sm" className="w-full mb-2">
+                  <Button variant="outline" size="sm" className="w-full mb-2" onClick={handleSearchAccount}>
                     Search Existing Account
                   </Button>
-                  <Button variant="outline" size="sm" className="w-full">
+                  <Button variant="outline" size="sm" className="w-full" onClick={handleAddAccount}>
                     Add New Account
                   </Button>
                 </div>
@@ -410,7 +445,7 @@ export const PropertyDetailsPage: React.FC = () => {
             <div className="bg-card border border-border rounded-lg p-4">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-foreground">Legal Information</h3>
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" onClick={() => handleEdit('Legal Information', property)}>
                   <Edit className="w-4 h-4" />
                 </Button>
               </div>
@@ -457,10 +492,19 @@ export const PropertyDetailsPage: React.FC = () => {
             className="max-w-full max-h-[90vh] object-contain"
           />
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm">
-            {currentImageIndex + 1} / {property.images.length}
-          </div>
+          {currentImageIndex + 1} / {property.images.length}
         </div>
-      )}
+      </div>
+    )}
+
+      {/* Edit Modal */}
+      <EditPropertyModal
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+        section={editSection}
+        data={editData}
+        onSave={handleSaveEdit}
+      />
     </div>
   );
 };

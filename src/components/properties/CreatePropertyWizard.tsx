@@ -12,8 +12,7 @@ import { Property } from '@/data/propertyData';
 import { useNavigate } from 'react-router-dom';
 import { useToastContext } from '@/contexts/ToastContext';
 import { addProperty } from '@/data/propertyData';
-import { X } from 'lucide-react';
-import confetti from 'canvas-confetti';
+import { X, Sparkles } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,6 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { PublishSuccessModal } from './PublishSuccessModal';
 
 const steps = [
   { id: 1, title: 'Property Details', component: PropertyDetailsStep },
@@ -41,7 +41,9 @@ export const CreatePropertyWizard: React.FC = () => {
   const { showToast } = useToastContext();
   const [currentStep, setCurrentStep] = useState(1);
   const [showExitDialog, setShowExitDialog] = useState(false);
+  const [showPublishSuccess, setShowPublishSuccess] = useState(false);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
+  const [sparkleStep, setSparkleStep] = useState<number | null>(null);
   const [propertyData, setPropertyData] = useState<Partial<Property>>({
     name: '',
     listingType: 'entire_home',
@@ -54,13 +56,10 @@ export const CreatePropertyWizard: React.FC = () => {
   });
 
   useEffect(() => {
-    // Trigger confetti when a step is completed
+    // Trigger sparkle animation when a step is completed
     if (completedSteps.includes(currentStep - 1) && currentStep > 1) {
-      confetti({
-        particleCount: 50,
-        spread: 60,
-        origin: { y: 0.2 }
-      });
+      setSparkleStep(currentStep - 1);
+      setTimeout(() => setSparkleStep(null), 600);
     }
   }, [completedSteps, currentStep]);
 
@@ -106,7 +105,11 @@ export const CreatePropertyWizard: React.FC = () => {
     };
     
     addProperty(newProperty);
-    showToast('success', 'Property published successfully');
+    setShowPublishSuccess(true);
+  };
+
+  const handlePublishSuccessClose = () => {
+    setShowPublishSuccess(false);
     navigate('/properties');
   };
 
@@ -114,16 +117,6 @@ export const CreatePropertyWizard: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Exit Button */}
-      <div className="bg-card border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-          <Button variant="ghost" size="sm" onClick={handleExit} className="gap-2">
-            <X className="w-4 h-4" />
-            Exit
-          </Button>
-        </div>
-      </div>
-
       {/* Stepper Header */}
       <div className="bg-card border-b border-border sticky top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -132,19 +125,24 @@ export const CreatePropertyWizard: React.FC = () => {
               {steps.map((step, index) => (
                 <React.Fragment key={step.id}>
                   <div className="flex flex-col items-center min-w-[80px] sm:min-w-[120px] relative z-10">
-                    <div
-                      className={`w-12 h-12 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
-                        step.id === currentStep
-                          ? 'bg-primary text-primary-foreground shadow-lg scale-110'
-                          : step.id < currentStep
-                          ? 'bg-success text-success-foreground'
-                          : 'bg-muted text-muted-foreground'
-                      }`}
-                    >
-                      {step.id < currentStep ? (
-                        <span className="animate-scale-in">✓</span>
-                      ) : (
-                        step.id
+                    <div className="relative">
+                      <div
+                        className={`w-12 h-12 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
+                          step.id === currentStep
+                            ? 'bg-primary text-primary-foreground shadow-lg scale-110'
+                            : step.id < currentStep
+                            ? 'bg-success text-success-foreground'
+                            : 'bg-muted text-muted-foreground'
+                        }`}
+                      >
+                        {step.id < currentStep ? (
+                          <span className="animate-scale-in">✓</span>
+                        ) : (
+                          step.id
+                        )}
+                      </div>
+                      {sparkleStep === step.id && (
+                        <Sparkles className="w-6 h-6 text-success absolute -top-1 -right-1 animate-sparkle" />
                       )}
                     </div>
                     <span className={`text-xs mt-2 text-center px-1 ${
@@ -154,7 +152,7 @@ export const CreatePropertyWizard: React.FC = () => {
                     </span>
                   </div>
                   {index < steps.length - 1 && (
-                    <div className="relative flex-1 h-12 flex items-center -mx-2">
+                    <div className="relative flex-1 flex items-center">
                       <div className={`w-full h-1 transition-all duration-500 ${
                         step.id < currentStep ? 'bg-success' : 'bg-muted'
                       }`} />
@@ -176,9 +174,15 @@ export const CreatePropertyWizard: React.FC = () => {
       <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border shadow-lg z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex justify-between items-center">
-            <Button variant="outline" onClick={handleSaveDraft}>
-              Save as Draft
-            </Button>
+            <div className="flex gap-3">
+              <Button variant="ghost" size="sm" onClick={handleExit} className="gap-2">
+                <X className="w-4 h-4" />
+                Exit
+              </Button>
+              <Button variant="outline" onClick={handleSaveDraft}>
+                Save as Draft
+              </Button>
+            </div>
             <div className="flex gap-3">
               {currentStep > 1 && (
                 <Button variant="outline" onClick={handlePrevious}>
@@ -201,24 +205,31 @@ export const CreatePropertyWizard: React.FC = () => {
 
       {/* Exit Confirmation Dialog */}
       <AlertDialog open={showExitDialog} onOpenChange={setShowExitDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Exit Property Creation?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Do you want to save your progress before exiting?
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader className="space-y-3">
+            <AlertDialogTitle className="text-xl">Exit Property Creation?</AlertDialogTitle>
+            <AlertDialogDescription className="text-base">
+              Do you want to save your progress before exiting? Your changes will be saved as a draft.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button variant="outline" onClick={handleExitWithoutSave}>
+          <AlertDialogFooter className="flex-col sm:flex-row gap-2 mt-4">
+            <AlertDialogCancel className="mt-0">Cancel</AlertDialogCancel>
+            <Button variant="outline" onClick={handleExitWithoutSave} className="w-full sm:w-auto">
               Exit Without Saving
             </Button>
-            <AlertDialogAction onClick={handleExitWithSave}>
+            <AlertDialogAction onClick={handleExitWithSave} className="w-full sm:w-auto">
               Save & Exit
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Publish Success Modal */}
+      <PublishSuccessModal
+        isOpen={showPublishSuccess}
+        onClose={handlePublishSuccessClose}
+        propertyName={propertyData.name || 'Your Property'}
+      />
     </div>
   );
 };
