@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { PropertyDetailsStep } from './steps/PropertyDetailsStep';
 import { LocationStep } from './steps/LocationStep';
@@ -12,6 +12,18 @@ import { Property } from '@/data/propertyData';
 import { useNavigate } from 'react-router-dom';
 import { useToastContext } from '@/contexts/ToastContext';
 import { addProperty } from '@/data/propertyData';
+import { X } from 'lucide-react';
+import confetti from 'canvas-confetti';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const steps = [
   { id: 1, title: 'Property Details', component: PropertyDetailsStep },
@@ -28,6 +40,8 @@ export const CreatePropertyWizard: React.FC = () => {
   const navigate = useNavigate();
   const { showToast } = useToastContext();
   const [currentStep, setCurrentStep] = useState(1);
+  const [showExitDialog, setShowExitDialog] = useState(false);
+  const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [propertyData, setPropertyData] = useState<Partial<Property>>({
     name: '',
     listingType: 'entire_home',
@@ -39,8 +53,20 @@ export const CreatePropertyWizard: React.FC = () => {
     connectedChannels: [],
   });
 
+  useEffect(() => {
+    // Trigger confetti when a step is completed
+    if (completedSteps.includes(currentStep - 1) && currentStep > 1) {
+      confetti({
+        particleCount: 50,
+        spread: 60,
+        origin: { y: 0.2 }
+      });
+    }
+  }, [completedSteps, currentStep]);
+
   const handleNext = () => {
     if (currentStep < steps.length) {
+      setCompletedSteps(prev => [...prev, currentStep]);
       setCurrentStep(currentStep + 1);
     }
   };
@@ -53,6 +79,19 @@ export const CreatePropertyWizard: React.FC = () => {
 
   const handleSaveDraft = () => {
     showToast('success', 'Draft saved successfully');
+  };
+
+  const handleExit = () => {
+    setShowExitDialog(true);
+  };
+
+  const handleExitWithSave = () => {
+    handleSaveDraft();
+    navigate('/properties');
+  };
+
+  const handleExitWithoutSave = () => {
+    navigate('/properties');
   };
 
   const handlePublish = () => {
@@ -75,14 +114,24 @@ export const CreatePropertyWizard: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Exit Button */}
+      <div className="bg-card border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <Button variant="ghost" size="sm" onClick={handleExit} className="gap-2">
+            <X className="w-4 h-4" />
+            Exit
+          </Button>
+        </div>
+      </div>
+
       {/* Stepper Header */}
       <div className="bg-card border-b border-border sticky top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="py-6">
-            <div className="flex items-center justify-center">
+            <div className="flex items-center justify-center relative">
               {steps.map((step, index) => (
                 <React.Fragment key={step.id}>
-                  <div className="flex flex-col items-center min-w-[80px] sm:min-w-[120px]">
+                  <div className="flex flex-col items-center min-w-[80px] sm:min-w-[120px] relative z-10">
                     <div
                       className={`w-12 h-12 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
                         step.id === currentStep
@@ -105,9 +154,11 @@ export const CreatePropertyWizard: React.FC = () => {
                     </span>
                   </div>
                   {index < steps.length - 1 && (
-                    <div className={`flex-1 h-1 mx-2 sm:mx-4 transition-all duration-500 ${
-                      step.id < currentStep ? 'bg-success' : 'bg-muted'
-                    }`} />
+                    <div className="relative flex-1 h-12 flex items-center -mx-2">
+                      <div className={`w-full h-1 transition-all duration-500 ${
+                        step.id < currentStep ? 'bg-success' : 'bg-muted'
+                      }`} />
+                    </div>
                   )}
                 </React.Fragment>
               ))}
@@ -117,7 +168,7 @@ export const CreatePropertyWizard: React.FC = () => {
       </div>
 
       {/* Step Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 250px)' }}>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 280px)' }}>
         <StepComponent data={propertyData} onChange={setPropertyData} />
       </div>
 
@@ -147,6 +198,27 @@ export const CreatePropertyWizard: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Exit Confirmation Dialog */}
+      <AlertDialog open={showExitDialog} onOpenChange={setShowExitDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Exit Property Creation?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Do you want to save your progress before exiting?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <Button variant="outline" onClick={handleExitWithoutSave}>
+              Exit Without Saving
+            </Button>
+            <AlertDialogAction onClick={handleExitWithSave}>
+              Save & Exit
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

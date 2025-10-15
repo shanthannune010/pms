@@ -53,18 +53,9 @@ export const PropertiesList: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h1 className="text-3xl font-bold text-foreground">Properties</h1>
-        <Button onClick={() => navigate('/properties/new')} className="gap-2">
-          <Plus className="w-4 h-4" />
-          Add New Property
-        </Button>
-      </div>
-
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
+      {/* Filters and Actions */}
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+        <div className="relative w-full sm:w-80">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search by name or location..."
@@ -110,6 +101,10 @@ export const PropertiesList: React.FC = () => {
             <List className="w-4 h-4" />
           </Button>
         </div>
+        <Button onClick={() => navigate('/properties/new')} className="gap-2 ml-auto whitespace-nowrap">
+          <Plus className="w-4 h-4" />
+          Add New Property
+        </Button>
       </div>
 
       {/* Results count */}
@@ -124,8 +119,8 @@ export const PropertiesList: React.FC = () => {
         </div>
       ) : (
         <div className={viewMode === 'grid' 
-          ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6' 
-          : 'space-y-4'
+          ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5' 
+          : 'space-y-3'
         }>
           {paginatedProperties.map(property => (
             <PropertyCard
@@ -133,7 +128,6 @@ export const PropertiesList: React.FC = () => {
               property={property}
               viewMode={viewMode}
               onView={handleView}
-              onEdit={handleEdit}
               onDuplicate={handleDuplicate}
               onDelete={handleDelete}
             />

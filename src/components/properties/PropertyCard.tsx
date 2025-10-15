@@ -14,7 +14,6 @@ interface PropertyCardProps {
   property: Property;
   viewMode: 'grid' | 'list';
   onView: (property: Property) => void;
-  onEdit: (property: Property) => void;
   onDuplicate: (property: Property) => void;
   onDelete: (property: Property) => void;
 }
@@ -23,7 +22,6 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   property,
   viewMode,
   onView,
-  onEdit,
   onDuplicate,
   onDelete,
 }) => {
@@ -78,14 +76,6 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onView(property); }}>
-              <Eye className="w-4 h-4 mr-2" />
-              View
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit(property); }}>
-              <Edit className="w-4 h-4 mr-2" />
-              Edit
-            </DropdownMenuItem>
             <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDuplicate(property); }}>
               <Copy className="w-4 h-4 mr-2" />
               Duplicate
@@ -116,14 +106,6 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onView(property); }}>
-                <Eye className="w-4 h-4 mr-2" />
-                View
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onEdit(property); }}>
-                <Edit className="w-4 h-4 mr-2" />
-                Edit
-              </DropdownMenuItem>
               <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDuplicate(property); }}>
                 <Copy className="w-4 h-4 mr-2" />
                 Duplicate

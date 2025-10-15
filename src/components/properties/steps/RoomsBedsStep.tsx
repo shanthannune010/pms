@@ -81,8 +81,8 @@ export const RoomsBedsStep: React.FC<RoomsBedsStepProps> = ({ data, onChange }) 
       <div className="space-y-4">
         {rooms.map((room) => (
           <div key={room.id} className="p-4 border border-border rounded-lg space-y-4">
-            <div className="flex justify-between items-start">
-              <div className="flex-1 grid grid-cols-2 gap-4">
+            <div className="flex gap-4 items-start">
+              <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <Label>Room Type</Label>
                   <Select
@@ -114,7 +114,7 @@ export const RoomsBedsStep: React.FC<RoomsBedsStepProps> = ({ data, onChange }) 
                 variant="ghost"
                 size="icon"
                 onClick={() => deleteRoom(room.id)}
-                className="text-danger"
+                className="text-danger mt-6"
               >
                 <Trash2 className="w-4 h-4" />
               </Button>
