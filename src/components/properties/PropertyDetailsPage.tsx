@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { useToastContext } from '@/contexts/ToastContext';
 import { EditPropertyModal } from './EditPropertyModal';
+import { ImageManagementModal } from './ImageManagementModal';
+import { DeletePropertyModal } from './DeletePropertyModal';
 
 export const PropertyDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -22,6 +24,8 @@ export const PropertyDetailsPage: React.FC = () => {
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [editSection, setEditSection] = useState('');
   const [editData, setEditData] = useState<any>(null);
+  const [imageManagementOpen, setImageManagementOpen] = useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
   const property = properties.find(p => p.id === id);
 
@@ -37,6 +41,10 @@ export const PropertyDetailsPage: React.FC = () => {
   }
 
   const handleDelete = () => {
+    setDeleteModalOpen(true);
+  };
+
+  const confirmDelete = () => {
     showToast('success', 'Property deleted successfully');
     navigate('/properties');
   };
@@ -90,7 +98,7 @@ export const PropertyDetailsPage: React.FC = () => {
       {/* Header */}
       <div className="bg-card border-b border-border sticky top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
             <div className="flex items-start gap-4 w-full sm:w-auto">
               <Button variant="ghost" size="sm" onClick={() => navigate('/properties')} className="flex-shrink-0">
                 <ArrowLeft className="w-4 h-4 mr-2" />
@@ -114,18 +122,18 @@ export const PropertyDetailsPage: React.FC = () => {
                 )}
               </div>
             </div>
-            <div className="flex gap-2 w-full sm:w-auto">
+            <div className="flex flex-wrap gap-2 w-full lg:w-auto">
               <Button variant="outline" size="sm" className="flex-1 sm:flex-initial">
-                <ExternalLink className="w-4 h-4 mr-2" />
-                View on Website
+                <ExternalLink className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">View on Website</span>
               </Button>
               <Button variant="outline" size="sm" onClick={() => navigate(`/properties/${id}/edit`)} className="flex-1 sm:flex-initial">
-                <Edit className="w-4 h-4 mr-2" />
-                Edit
+                <Edit className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Edit</span>
               </Button>
-              <Button variant="outline" size="sm" onClick={handleDelete} className="flex-1 sm:flex-initial">
-                <Trash2 className="w-4 h-4 mr-2" />
-                Delete
+              <Button variant="outline" size="sm" onClick={handleDelete} className="flex-1 sm:flex-initial text-danger hover:text-danger">
+                <Trash2 className="w-4 h-4 sm:mr-2" />
+                <span className="hidden sm:inline">Delete</span>
               </Button>
             </div>
           </div>
@@ -148,9 +156,9 @@ export const PropertyDetailsPage: React.FC = () => {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
           {/* Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="xl:col-span-2 space-y-6">
             {/* Image Gallery */}
             <div className="bg-card border border-border rounded-lg overflow-hidden">
               <div className="p-4 border-b border-border flex items-center justify-between">
@@ -158,10 +166,12 @@ export const PropertyDetailsPage: React.FC = () => {
                   <ImageIcon className="w-5 h-5" />
                   Property Images
                 </h3>
-                <Button variant="outline" size="sm">View All</Button>
+                <Button variant="outline" size="sm" onClick={() => setImageManagementOpen(true)}>
+                  View All
+                </Button>
               </div>
               <div className="p-4">
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {property.images.slice(0, 6).map((image, index) => (
                     <div 
                       key={index} 
@@ -504,6 +514,22 @@ export const PropertyDetailsPage: React.FC = () => {
         section={editSection}
         data={editData}
         onSave={handleSaveEdit}
+      />
+
+      {/* Image Management Modal */}
+      <ImageManagementModal
+        isOpen={imageManagementOpen}
+        onClose={() => setImageManagementOpen(false)}
+        images={property.images}
+      />
+
+      {/* Delete Confirmation Modal */}
+      <DeletePropertyModal
+        isOpen={deleteModalOpen}
+        onClose={() => setDeleteModalOpen(false)}
+        onConfirm={confirmDelete}
+        propertyName={property.name}
+        connectedChannels={property.connectedChannels}
       />
     </div>
   );

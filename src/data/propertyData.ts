@@ -403,7 +403,7 @@ export const getPropertyTypeLabel = (type: PropertyType): string => {
 };
 
 export const getPropertyStatusColor = (status: PropertyStatus): string => {
-  return status === 'listed' ? 'bg-success' : 'bg-muted';
+  return status === 'listed' ? 'bg-success' : 'bg-warning';
 };
 
 export const getCleaningStatusColor = (status: CleaningStatus): string => {

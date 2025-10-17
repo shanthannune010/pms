@@ -1,8 +1,9 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { Home, Users, Building2, Calendar, FileText, Settings, Building, ChevronLeft } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import { useIsMobile } from '@/hooks/use-mobile';
 import {
   Sidebar as ShadcnSidebar,
   SidebarContent,
@@ -20,6 +21,8 @@ import { Button } from '@/components/ui/button';
 export const Sidebar: React.FC = () => {
   const { user } = useAuth();
   const { open, setOpen } = useSidebar();
+  const isMobile = useIsMobile();
+  const location = useLocation();
 
   const menuItems = [
     { icon: Home, label: 'Dashboard', path: '/dashboard', roles: ['super_admin', 'general_manager', 'reservation_manager', 'owner', 'staff'] },
@@ -34,15 +37,21 @@ export const Sidebar: React.FC = () => {
     user && item.roles.includes(user.role)
   );
 
+  const handleNavClick = () => {
+    if (isMobile) {
+      setOpen(false);
+    }
+  };
+
   return (
     <ShadcnSidebar collapsible="icon" variant="sidebar" className="border-r border-sidebar-border z-50">
       {/* Header with Logo and Toggle */}
-      <SidebarHeader className="h-16 flex flex-row items-center justify-between px-4 border-b border-sidebar-border">
-        <div className="flex items-center gap-2 min-w-0">
+      <SidebarHeader className="h-16 flex flex-row items-center justify-between px-3 border-b border-sidebar-border">
+        <div className="flex items-center gap-2 min-w-0 overflow-hidden">
           <div className="w-8 h-8 bg-sidebar-primary rounded-lg flex items-center justify-center flex-shrink-0">
             <Building className="w-5 h-5 text-sidebar-primary-foreground" />
           </div>
-          <span className="text-lg font-bold text-sidebar-foreground group-data-[collapsible=icon]:hidden">
+          <span className="text-lg font-bold text-sidebar-foreground whitespace-nowrap group-data-[collapsible=icon]:opacity-0 group-data-[collapsible=icon]:w-0 transition-all overflow-hidden">
             PMS
           </span>
         </div>
@@ -69,6 +78,7 @@ export const Sidebar: React.FC = () => {
                   <SidebarMenuButton asChild>
                     <NavLink
                       to={item.path}
+                      onClick={handleNavClick}
                       className={({ isActive }) =>
                         cn(
                           'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground transition-all',
@@ -89,25 +99,6 @@ export const Sidebar: React.FC = () => {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* User Info Footer */}
-      <SidebarFooter className="p-4 border-t border-sidebar-border">
-        <div className="flex items-center gap-3 min-w-0">
-          <div
-            className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm flex-shrink-0"
-            style={{ backgroundColor: user?.avatarColor }}
-          >
-            {user?.avatar}
-          </div>
-          <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
-            <p className="text-sm font-medium text-sidebar-foreground truncate">
-              {user?.fullName}
-            </p>
-            <p className="text-xs text-sidebar-foreground/60 truncate">
-              {user?.email}
-            </p>
-          </div>
-        </div>
-      </SidebarFooter>
     </ShadcnSidebar>
   );
 };

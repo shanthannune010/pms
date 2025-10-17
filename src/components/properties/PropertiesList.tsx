@@ -117,11 +117,8 @@ export const PropertiesList: React.FC = () => {
         <div className="text-center py-12">
           <p className="text-muted-foreground">No properties found</p>
         </div>
-      ) : (
-        <div className={viewMode === 'grid' 
-          ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5' 
-          : 'space-y-3'
-        }>
+      ) : viewMode === 'grid' ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {paginatedProperties.map(property => (
             <PropertyCard
               key={property.id}
@@ -132,6 +129,31 @@ export const PropertiesList: React.FC = () => {
               onDelete={handleDelete}
             />
           ))}
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          {/* Table Header */}
+          <div className="min-w-[800px] grid grid-cols-12 gap-4 p-4 bg-muted/50 rounded-lg font-semibold text-sm text-foreground mb-2">
+            <div className="col-span-1">Image</div>
+            <div className="col-span-3">Property Name</div>
+            <div className="col-span-2">Type</div>
+            <div className="col-span-2">Location</div>
+            <div className="col-span-2">Status</div>
+            <div className="col-span-2">Actions</div>
+          </div>
+          {/* Table Rows */}
+          <div className="space-y-2">
+            {paginatedProperties.map(property => (
+              <PropertyCard
+                key={property.id}
+                property={property}
+                viewMode={viewMode}
+                onView={handleView}
+                onDuplicate={handleDuplicate}
+                onDelete={handleDelete}
+              />
+            ))}
+          </div>
         </div>
       )}
 

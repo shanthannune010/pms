@@ -33,16 +33,15 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
   if (viewMode === 'list') {
     return (
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 p-4 bg-card border border-border rounded-lg hover:shadow-md transition-shadow cursor-pointer" onClick={() => onView(property)}>
+      <div className="flex items-center gap-4 p-4 bg-card border border-border rounded-lg hover:shadow-md transition-shadow cursor-pointer" onClick={() => onView(property)}>
         <img
           src={property.images[0]}
           alt={property.name}
-          className="w-full sm:w-28 sm:h-20 object-cover rounded-md flex-shrink-0"
+          className="w-24 h-20 object-cover rounded-md flex-shrink-0"
         />
-        <div className="flex-1 min-w-0 w-full">
-          <h3 className="font-semibold text-foreground truncate mb-1">{property.name}</h3>
-          <p className="text-sm text-muted-foreground line-clamp-2">{property.description?.summary || 'No description available'}</p>
-          <div className="flex items-center gap-2 mt-2 flex-wrap">
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-foreground truncate">{property.name}</h3>
+          <div className="flex items-center gap-2 mt-1">
             <Badge variant="default" className="text-xs">
               {getPropertyTypeLabel(property.propertyType)}
             </Badge>
@@ -52,8 +51,8 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Badge className={`${getPropertyStatusColor(property.status)} text-white text-xs`}>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <Badge className={`${getPropertyStatusColor(property.status)} text-white text-xs font-medium`}>
             {property.status === 'listed' ? 'Listed' : 'Unlisted'}
           </Badge>
           <Badge className={`${getCleaningStatusColor(property.cleaningStatus)} text-white text-xs`}>
@@ -119,10 +118,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         </div>
       </div>
       <div className="p-4">
-        <h3 className="font-semibold text-foreground mb-1 truncate">{property.name}</h3>
-        <p className="text-sm text-muted-foreground mb-3 line-clamp-2 min-h-[40px]">
-          {property.description?.summary || 'No description available'}
-        </p>
+        <h3 className="font-semibold text-foreground mb-2 truncate">{property.name}</h3>
         <div className="flex items-center gap-1 text-muted-foreground text-sm mb-3">
           <MapPin className="w-4 h-4 flex-shrink-0" />
           <span className="truncate">{property.location.city}, {property.location.state}</span>
@@ -131,7 +127,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           <Badge variant="default" className="text-xs">
             {getPropertyTypeLabel(property.propertyType)}
           </Badge>
-          <Badge className={`${getPropertyStatusColor(property.status)} text-white text-xs`}>
+          <Badge className={`${getPropertyStatusColor(property.status)} text-white text-xs font-medium`}>
             {property.status === 'listed' ? 'Listed' : 'Unlisted'}
           </Badge>
           <Badge className={`${getCleaningStatusColor(property.cleaningStatus)} text-white text-xs`}>

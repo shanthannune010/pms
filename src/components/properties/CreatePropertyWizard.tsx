@@ -170,35 +170,37 @@ export const CreatePropertyWizard: React.FC = () => {
       </div>
 
       {/* Step Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32">
-        <StepComponent data={propertyData} onChange={setPropertyData} />
+      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32">
+        <div className="w-full overflow-x-hidden">
+          <StepComponent data={propertyData} onChange={setPropertyData} />
+        </div>
       </div>
 
       {/* Navigation Footer */}
       <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border shadow-lg z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex justify-between items-center">
-            <div className="flex gap-3">
-              <Button variant="ghost" size="sm" onClick={handleExit} className="gap-2">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-4">
+          <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <div className="flex gap-3 flex-1 min-w-0">
+              <Button variant="ghost" size="sm" onClick={handleExit} className="gap-2 flex-1 sm:flex-initial">
                 <X className="w-4 h-4" />
                 Exit
               </Button>
-              <Button variant="outline" onClick={handleSaveDraft}>
+              <Button variant="outline" size="sm" onClick={handleSaveDraft} className="flex-1 sm:flex-initial">
                 Save as Draft
               </Button>
             </div>
-            <div className="flex gap-3">
+            <div className="flex gap-3 flex-1 sm:flex-initial">
               {currentStep > 1 && (
-                <Button variant="outline" onClick={handlePrevious}>
+                <Button variant="outline" size="sm" onClick={handlePrevious} className="flex-1 sm:flex-initial">
                   Previous
                 </Button>
               )}
               {currentStep < steps.length ? (
-                <Button onClick={handleNext}>
+                <Button size="sm" onClick={handleNext} className="flex-1 sm:flex-initial">
                   Next
                 </Button>
               ) : (
-                <Button onClick={handlePublish}>
+                <Button size="sm" onClick={handlePublish} className="flex-1 sm:flex-initial">
                   Publish Property
                 </Button>
               )}

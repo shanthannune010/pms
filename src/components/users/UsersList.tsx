@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { Search, Plus, ChevronDown, MoreVertical, Eye, Edit, Trash2, Key } from 'lucide-react';
+import { Search, Plus, ChevronDown, MoreVertical, Eye, Edit, Trash2, Key, UserPlus } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { users as initialUsers, User, UserRole, getRoleLabel, updateUser, deleteUser } from '@/data/dummyData';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/common/Badge';
@@ -60,58 +62,46 @@ export const UsersList: React.FC = () => {
   };
 
   return (
-    <div className="animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-foreground">Users Management</h1>
-          <p className="text-muted-foreground mt-1">Manage system users and their roles</p>
-        </div>
-        <Button onClick={() => setShowAddModal(true)}>
-          <Plus className="w-4 h-4 mr-2" />
-          Add User
-        </Button>
-      </div>
-
-      {/* Filters */}
-      <div className="bg-card rounded-lg border border-border p-4 mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Search */}
-          <div className="relative">
+    <div className="animate-fade-in space-y-6">
+      {/* Filters and Actions */}
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+          <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input
-              type="text"
+            <Input
               placeholder="Search users..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-background border border-input rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              className="pl-10"
             />
           </div>
-
-          {/* Role Filter */}
-          <select
-            value={roleFilter}
-            onChange={(e) => setRoleFilter(e.target.value as any)}
-            className="px-4 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            <option value="all">All Roles</option>
-            <option value="super_admin">Super Admin</option>
-            <option value="general_manager">General Manager</option>
-            <option value="reservation_manager">Reservation Manager</option>
-            <option value="owner">Owner</option>
-            <option value="staff">Staff</option>
-          </select>
-
-          {/* Status Filter */}
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="px-4 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-          >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-          </select>
+          <Select value={roleFilter} onValueChange={(value) => setRoleFilter(value as any)}>
+            <SelectTrigger className="w-full sm:w-48">
+              <SelectValue placeholder="Filter by role" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Roles</SelectItem>
+              <SelectItem value="super_admin">Super Admin</SelectItem>
+              <SelectItem value="general_manager">General Manager</SelectItem>
+              <SelectItem value="reservation_manager">Reservation Manager</SelectItem>
+              <SelectItem value="owner">Owner</SelectItem>
+              <SelectItem value="staff">Staff</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
+            <SelectTrigger className="w-full sm:w-48">
+              <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button onClick={() => setShowAddModal(true)} className="gap-2 whitespace-nowrap">
+            <UserPlus className="w-4 h-4" />
+            Add User
+          </Button>
         </div>
       </div>
 
