@@ -3,8 +3,7 @@ import { Plus, Grid3x3, List, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { properties, Property, PropertyStatus, CleaningStatus, PropertyType, getPropertyTypeLabel, getPropertyStatusColor, getCleaningStatusColor } from '@/data/propertyData';
-import { Badge } from '@/components/common/Badge';
+import { properties, Property, PropertyStatus, CleaningStatus, PropertyType } from '@/data/propertyData';
 import { PropertyCard } from './PropertyCard';
 import { useNavigate } from 'react-router-dom';
 
@@ -55,8 +54,8 @@ export const PropertiesList: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Filters and Actions */}
-      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
-        <div className="relative w-full sm:w-96">
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search by name or location..."
@@ -65,7 +64,7 @@ export const PropertiesList: React.FC = () => {
             className="pl-10"
           />
         </div>
-        <div className="flex gap-3 items-center w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row gap-3 sm:ml-auto">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-full sm:w-40">
               <SelectValue placeholder="Status" />
@@ -134,77 +133,51 @@ export const PropertiesList: React.FC = () => {
           ))}
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <>
           {/* Desktop Table View */}
-          <div className="hidden md:block">
-            {/* Table Header */}
-            <div className="min-w-[900px] grid grid-cols-12 gap-4 p-4 bg-muted/50 rounded-lg font-semibold text-sm text-foreground mb-2">
-              <div className="col-span-1">Image</div>
-              <div className="col-span-2">Property Name</div>
-              <div className="col-span-2">Type</div>
-              <div className="col-span-2">Location</div>
-              <div className="col-span-2">Listing Status</div>
-              <div className="col-span-2">Cleaning Status</div>
-              <div className="col-span-1">Channels</div>
-            </div>
-            {/* Table Rows */}
-            <div className="space-y-2">
-              {paginatedProperties.map(property => (
-                <PropertyCard
-                  key={property.id}
-                  property={property}
-                  viewMode={viewMode}
-                  onView={handleView}
-                  onDuplicate={handleDuplicate}
-                  onDelete={handleDelete}
-                />
-              ))}
+          <div className="hidden md:block overflow-x-auto">
+            <div className="min-w-[900px]">
+              {/* Table Header */}
+              <div className="grid grid-cols-12 gap-4 p-4 bg-muted/50 rounded-lg font-semibold text-sm text-foreground mb-2">
+                <div className="col-span-1">Image</div>
+                <div className="col-span-2">Property Name</div>
+                <div className="col-span-1">Type</div>
+                <div className="col-span-2">Location</div>
+                <div className="col-span-2">Listing Status</div>
+                <div className="col-span-2">Cleaning Status</div>
+                <div className="col-span-1">Channels</div>
+                <div className="col-span-1">Actions</div>
+              </div>
+              {/* Table Rows */}
+              <div className="space-y-2">
+                {paginatedProperties.map(property => (
+                  <PropertyCard
+                    key={property.id}
+                    property={property}
+                    viewMode={viewMode}
+                    onView={handleView}
+                    onDuplicate={handleDuplicate}
+                    onDelete={handleDelete}
+                  />
+                ))}
+              </div>
             </div>
           </div>
+
           {/* Mobile/Tablet Card View */}
-          <div className="md:hidden space-y-4">
+          <div className="md:hidden space-y-3">
             {paginatedProperties.map(property => (
-              <div key={property.id} className="border border-border rounded-lg p-4 space-y-3">
-                <div className="flex gap-3">
-                  <img
-                    src={property.images[0]}
-                    alt={property.name}
-                    className="w-20 h-20 object-cover rounded-lg flex-shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-foreground truncate">{property.name}</h3>
-                    <p className="text-sm text-muted-foreground">{getPropertyTypeLabel(property.propertyType)}</p>
-                    <p className="text-sm text-muted-foreground">{property.location.city}, {property.location.state}</p>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Badge className={getPropertyStatusColor(property.status)}>
-                    {property.status === 'listed' ? 'Listed' : 'Unlisted'}
-                  </Badge>
-                  <Badge className={getCleaningStatusColor(property.cleaningStatus)}>
-                    {property.cleaningStatus.replace('_', ' ')}
-                  </Badge>
-                  {property.connectedChannels.map(channel => (
-                    <Badge key={channel} variant="default" className="text-xs">
-                      {channel}
-                    </Badge>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  <Button variant="outline" size="sm" onClick={() => handleView(property)} className="flex-1">
-                    View
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => handleDuplicate(property)} className="flex-1">
-                    Duplicate
-                  </Button>
-                  <Button variant="outline" size="sm" onClick={() => handleDelete(property)} className="flex-1">
-                    Delete
-                  </Button>
-                </div>
-              </div>
+              <PropertyCard
+                key={property.id}
+                property={property}
+                viewMode="mobile-list"
+                onView={handleView}
+                onDuplicate={handleDuplicate}
+                onDelete={handleDelete}
+              />
             ))}
           </div>
-        </div>
+        </>
       )}
 
       {/* Pagination */}
