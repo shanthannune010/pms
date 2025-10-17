@@ -5,15 +5,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/common/Badge';
 
-interface ImageMetadata {
+interface ImageData {
   url: string;
   description: string;
   category: string;
   isCover: boolean;
 }
 
-interface ImagesStepProps {
+interface ImagesStepEnhancedProps {
   data: Partial<Property>;
   onChange: (data: Partial<Property>) => void;
 }
@@ -30,9 +31,9 @@ const imageCategories = [
   'Other'
 ];
 
-export const ImagesStep: React.FC<ImagesStepProps> = ({ data, onChange }) => {
+export const ImagesStepEnhanced: React.FC<ImagesStepEnhancedProps> = ({ data, onChange }) => {
   const [isDragging, setIsDragging] = useState(false);
-  const [imageMetadata, setImageMetadata] = useState<ImageMetadata[]>(
+  const [imageData, setImageData] = useState<ImageData[]>(
     (data.images || []).map((url, index) => ({
       url,
       description: '',
@@ -40,7 +41,7 @@ export const ImagesStep: React.FC<ImagesStepProps> = ({ data, onChange }) => {
       isCover: index === 0
     }))
   );
-  const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -54,139 +55,182 @@ export const ImagesStep: React.FC<ImagesStepProps> = ({ data, onChange }) => {
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    // Simulated file handling
     const mockImage = `https://images.unsplash.com/photo-${Date.now()}?w=800&h=600&fit=crop`;
-    const newMetadata: ImageMetadata = {
+    const newImageData = [...imageData, {
       url: mockImage,
       description: '',
       category: 'Other',
-      isCover: imageMetadata.length === 0
-    };
-    const updatedMetadata = [...imageMetadata, newMetadata];
-    setImageMetadata(updatedMetadata);
-    onChange({ ...data, images: updatedMetadata.map(m => m.url) });
+      isCover: imageData.length === 0
+    }];
+    setImageData(newImageData);
+    onChange({ ...data, images: newImageData.map(img => img.url) });
   };
 
   const handleFileSelect = () => {
-    // Simulated file handling
     const mockImage = `https://images.unsplash.com/photo-${Date.now()}?w=800&h=600&fit=crop`;
-    const newMetadata: ImageMetadata = {
+    const newImageData = [...imageData, {
       url: mockImage,
       description: '',
       category: 'Other',
-      isCover: imageMetadata.length === 0
-    };
-    const updatedMetadata = [...imageMetadata, newMetadata];
-    setImageMetadata(updatedMetadata);
-    onChange({ ...data, images: updatedMetadata.map(m => m.url) });
+      isCover: imageData.length === 0
+    }];
+    setImageData(newImageData);
+    onChange({ ...data, images: newImageData.map(img => img.url) });
   };
 
   const removeImage = (index: number) => {
-    const updatedMetadata = imageMetadata.filter((_, i) => i !== index);
-    // If removing cover image, make first image the cover
-    if (imageMetadata[index].isCover && updatedMetadata.length > 0) {
-      updatedMetadata[0].isCover = true;
+    const newImageData = imageData.filter((_, i) => i !== index);
+    // If we removed the cover image and there are images left, set first as cover
+    if (imageData[index].isCover && newImageData.length > 0) {
+      newImageData[0].isCover = true;
     }
-    setImageMetadata(updatedMetadata);
-    onChange({ ...data, images: updatedMetadata.map(m => m.url) });
-    if (selectedImageIndex === index) {
-      setSelectedImageIndex(null);
+    setImageData(newImageData);
+    onChange({ ...data, images: newImageData.map(img => img.url) });
+    if (selectedIndex === index) {
+      setSelectedIndex(null);
     }
   };
 
-  const updateImageMetadata = (index: number, field: keyof ImageMetadata, value: string | boolean) => {
-    const updatedMetadata = [...imageMetadata];
+  const handleUpdateImage = (index: number, field: keyof ImageData, value: string | boolean) => {
+    const updated = [...imageData];
     if (field === 'isCover' && value === true) {
-      // Unset other cover images
-      updatedMetadata.forEach(img => img.isCover = false);
+      updated.forEach(img => img.isCover = false);
     }
-    updatedMetadata[index] = { ...updatedMetadata[index], [field]: value };
-    setImageMetadata(updatedMetadata);
+    updated[index] = { ...updated[index], [field]: value };
+    setImageData(updated);
+    onChange({ ...data, images: updated.map(img => img.url) });
   };
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-6">
       <h2 className="text-2xl font-bold text-foreground">Images</h2>
 
       <div
-        className={`border-2 border-dashed rounded-lg p-8 sm:p-12 text-center transition-colors ${
+        className={`border-2 border-dashed rounded-lg p-8 md:p-12 text-center transition-colors ${
           isDragging ? 'border-primary bg-primary/5' : 'border-border'
         }`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
       >
-        <Upload className="w-10 h-10 sm:w-12 sm:h-12 mx-auto mb-4 text-muted-foreground" />
-        <p className="text-muted-foreground mb-4 text-sm sm:text-base">Drag & drop images or click to browse</p>
-        <Button onClick={handleFileSelect} variant="default" size="sm">
+        <Upload className="w-12 h-12 mx-auto mb-4 text-muted-foreground" />
+        <p className="text-muted-foreground mb-4">Drag & drop images or click to browse</p>
+        <Button onClick={handleFileSelect} variant="default">
           <ImageIcon className="w-4 h-4 mr-2" />
           Upload Images
         </Button>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-4">Supported: JPG, PNG (max 10MB each)</p>
+        <p className="text-sm text-muted-foreground mt-4">Supported: JPG, PNG (max 10MB each)</p>
       </div>
 
-      {imageMetadata.length > 0 && (
-        <div className="space-y-6">
-          <div className="flex items-center justify-between">
+      {imageData.length > 0 && (
+        <div>
+          <div className="flex items-center justify-between mb-4">
             <h3 className="font-semibold text-foreground">
-              Uploaded Images ({imageMetadata.length})
+              Uploaded Images ({imageData.length})
             </h3>
             <Button
               variant="outline"
               size="sm"
               onClick={() => {
-                setImageMetadata([]);
+                setImageData([]);
                 onChange({ ...data, images: [] });
+                setSelectedIndex(null);
               }}
             >
               Clear All
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 w-full">
-            {imageMetadata.map((metadata, index) => (
-              <div key={index} className="space-y-3 p-4 border border-border rounded-lg bg-card">
-                <div className="relative group">
-                  <div className="aspect-video bg-muted rounded-lg overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Images Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[500px] overflow-y-auto">
+              {imageData.map((image, index) => (
+                <div 
+                  key={index} 
+                  className={`relative group cursor-pointer border-2 rounded-lg overflow-hidden transition-all ${
+                    selectedIndex === index 
+                      ? 'border-primary ring-2 ring-primary/20' 
+                      : 'border-transparent hover:border-muted'
+                  }`}
+                  onClick={() => setSelectedIndex(index)}
+                >
+                  <div className="aspect-video bg-muted">
                     <img
-                      src={metadata.url}
+                      src={image.url}
                       alt={`Property ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <button
-                    onClick={() => removeImage(index)}
-                    className="absolute top-2 right-2 bg-danger text-danger-foreground rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeImage(index);
+                    }}
+                    className="absolute top-2 right-2 bg-danger text-danger-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
                   >
                     <X className="w-4 h-4" />
                   </button>
-                  {metadata.isCover && (
-                    <div className="absolute top-2 left-2 bg-primary text-primary-foreground text-xs px-2 py-1 rounded flex items-center gap-1">
-                      <Star className="w-3 h-3 fill-current" />
-                      Cover
+                  {image.isCover && (
+                    <div className="absolute top-2 left-2">
+                      <Badge className="bg-primary text-primary-foreground flex items-center gap-1 text-xs">
+                        <Star className="w-3 h-3 fill-current" />
+                        Cover
+                      </Badge>
+                    </div>
+                  )}
+                  {image.category !== 'Other' && (
+                    <div className="absolute bottom-2 left-2">
+                      <Badge variant="default" className="text-xs">
+                        {image.category}
+                      </Badge>
+                    </div>
+                  )}
+                  {image.description && (
+                    <div className="absolute bottom-2 right-2">
+                      <Badge variant="default" className="text-xs">
+                        📝
+                      </Badge>
                     </div>
                   )}
                 </div>
+              ))}
+            </div>
 
-                <div className="space-y-3">
-                  <div className="space-y-1.5">
-                    <Label htmlFor={`description-${index}`} className="text-xs">Description</Label>
+            {/* Image Details Panel */}
+            {selectedIndex !== null && (
+              <div className="space-y-4 p-4 border border-border rounded-lg bg-card">
+                <h4 className="font-semibold text-foreground">
+                  Image Details ({selectedIndex + 1}/{imageData.length})
+                </h4>
+                
+                {/* Preview */}
+                <div className="aspect-video rounded-lg overflow-hidden bg-muted">
+                  <img
+                    src={imageData[selectedIndex].url}
+                    alt={`Property ${selectedIndex + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+
+                {/* Form */}
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="description">Description</Label>
                     <Input
-                      id={`description-${index}`}
-                      placeholder="Add description"
-                      value={metadata.description}
-                      onChange={(e) => updateImageMetadata(index, 'description', e.target.value)}
-                      className="text-sm"
+                      id="description"
+                      placeholder="Add a description for this image"
+                      value={imageData[selectedIndex].description}
+                      onChange={(e) => handleUpdateImage(selectedIndex, 'description', e.target.value)}
                     />
                   </div>
 
-                  <div className="space-y-1.5">
-                    <Label htmlFor={`category-${index}`} className="text-xs">Category</Label>
+                  <div className="space-y-2">
+                    <Label htmlFor="category">Category</Label>
                     <Select
-                      value={metadata.category}
-                      onValueChange={(value) => updateImageMetadata(index, 'category', value)}
+                      value={imageData[selectedIndex].category}
+                      onValueChange={(value) => handleUpdateImage(selectedIndex, 'category', value)}
                     >
-                      <SelectTrigger id={`category-${index}`} className="text-sm">
+                      <SelectTrigger id="category">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -202,18 +246,18 @@ export const ImagesStep: React.FC<ImagesStepProps> = ({ data, onChange }) => {
                   <div className="flex items-center gap-2">
                     <input
                       type="checkbox"
-                      id={`cover-${index}`}
-                      checked={metadata.isCover}
-                      onChange={(e) => updateImageMetadata(index, 'isCover', e.target.checked)}
+                      id="cover"
+                      checked={imageData[selectedIndex].isCover}
+                      onChange={(e) => handleUpdateImage(selectedIndex, 'isCover', e.target.checked)}
                       className="w-4 h-4 rounded border-border"
                     />
-                    <Label htmlFor={`cover-${index}`} className="cursor-pointer text-sm">
+                    <Label htmlFor="cover" className="cursor-pointer">
                       Set as cover image
                     </Label>
                   </div>
                 </div>
               </div>
-            ))}
+            )}
           </div>
         </div>
       )}

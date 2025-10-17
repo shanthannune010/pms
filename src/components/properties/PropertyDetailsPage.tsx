@@ -172,10 +172,10 @@ export const PropertyDetailsPage: React.FC = () => {
               </div>
               <div className="p-4">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  {property.images.slice(0, 6).map((image, index) => (
+                  {property.images.slice(0, 5).map((image, index) => (
                     <div 
                       key={index} 
-                      className="aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer group relative"
+                      className="aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer group"
                       onClick={() => openLightbox(index)}
                     >
                       <img 
@@ -183,15 +183,23 @@ export const PropertyDetailsPage: React.FC = () => {
                         alt={`Property ${index + 1}`} 
                         className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" 
                       />
-                      {index === 5 && property.images.length > 6 && (
-                        <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                          <span className="text-white text-2xl font-bold">
-                            +{property.images.length - 6}
-                          </span>
-                        </div>
-                      )}
                     </div>
                   ))}
+                  {property.images.length > 5 && (
+                    <div 
+                      className="aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer group relative"
+                      onClick={() => setImageManagementOpen(true)}
+                    >
+                      <img 
+                        src={property.images[5]} 
+                        alt="Property 6" 
+                        className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" 
+                      />
+                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                        <span className="text-white font-semibold text-lg">+{property.images.length - 5}</span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
