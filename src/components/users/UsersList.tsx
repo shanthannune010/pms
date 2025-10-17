@@ -64,17 +64,17 @@ export const UsersList: React.FC = () => {
   return (
     <div className="animate-fade-in space-y-6">
       {/* Filters and Actions */}
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <Input
-              placeholder="Search users..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder="Search users..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3 sm:ml-auto">
           <Select value={roleFilter} onValueChange={(value) => setRoleFilter(value as any)}>
             <SelectTrigger className="w-full sm:w-48">
               <SelectValue placeholder="Filter by role" />

@@ -6,7 +6,7 @@ import { RoomsBedsStep } from './steps/RoomsBedsStep';
 import { AmenitiesStep } from './steps/AmenitiesStep';
 import { PricingStep } from './steps/PricingStep';
 import { PoliciesStep } from './steps/PoliciesStep';
-import { ImagesStep } from './steps/ImagesStep';
+import { ImagesStep } from './steps/ImagesStepEnhanced';
 import { SettingsStep } from './steps/SettingsStep';
 import { Property } from '@/data/propertyData';
 import { useNavigate } from 'react-router-dom';
@@ -120,7 +120,21 @@ export const CreatePropertyWizard: React.FC = () => {
       {/* Stepper Header */}
       <div className="bg-card border-b border-border sticky top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="py-6">
+          {/* Mobile Stepper */}
+          <div className="py-4 md:hidden">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground mb-1">Step {currentStep} of {steps.length}</p>
+                <h2 className="font-semibold text-foreground">{currentStep}) {steps[currentStep - 1].title}</h2>
+              </div>
+              <div className="w-12 h-12 rounded-full flex items-center justify-center font-semibold bg-primary text-primary-foreground">
+                {currentStep}
+              </div>
+            </div>
+          </div>
+
+          {/* Desktop Stepper */}
+          <div className="py-6 hidden md:block">
             <div className="flex items-center justify-center relative">
               {steps.map((step, index) => (
                 <React.Fragment key={step.id}>
@@ -171,25 +185,25 @@ export const CreatePropertyWizard: React.FC = () => {
 
       {/* Step Content */}
       <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-32">
-        <div className="w-full overflow-x-hidden">
+        <div className="w-full">
           <StepComponent data={propertyData} onChange={setPropertyData} />
         </div>
       </div>
 
       {/* Navigation Footer */}
       <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border shadow-lg z-40">
-        <div className="w-full px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-            <div className="flex gap-3 flex-1 min-w-0">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
+          <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2 sm:gap-3">
+            <div className="flex gap-2 sm:gap-3">
               <Button variant="ghost" size="sm" onClick={handleExit} className="gap-2 flex-1 sm:flex-initial">
                 <X className="w-4 h-4" />
-                Exit
+                <span className="hidden xs:inline">Exit</span>
               </Button>
-              <Button variant="outline" size="sm" onClick={handleSaveDraft} className="flex-1 sm:flex-initial">
+              <Button variant="outline" size="sm" onClick={handleSaveDraft} className="flex-1 sm:flex-initial whitespace-nowrap">
                 Save as Draft
               </Button>
             </div>
-            <div className="flex gap-3 flex-1 sm:flex-initial">
+            <div className="flex gap-2 sm:gap-3">
               {currentStep > 1 && (
                 <Button variant="outline" size="sm" onClick={handlePrevious} className="flex-1 sm:flex-initial">
                   Previous
@@ -200,7 +214,7 @@ export const CreatePropertyWizard: React.FC = () => {
                   Next
                 </Button>
               ) : (
-                <Button size="sm" onClick={handlePublish} className="flex-1 sm:flex-initial">
+                <Button size="sm" onClick={handlePublish} className="flex-1 sm:flex-initial whitespace-nowrap">
                   Publish Property
                 </Button>
               )}
