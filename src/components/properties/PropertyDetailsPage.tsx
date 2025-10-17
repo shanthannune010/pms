@@ -167,7 +167,7 @@ export const PropertyDetailsPage: React.FC = () => {
                   Property Images
                 </h3>
                 <Button variant="outline" size="sm" onClick={() => setImageManagementOpen(true)}>
-                  Manage
+                  View All
                 </Button>
               </div>
               <div className="p-4">
@@ -175,7 +175,7 @@ export const PropertyDetailsPage: React.FC = () => {
                   {property.images.slice(0, 6).map((image, index) => (
                     <div 
                       key={index} 
-                      className="aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer group relative"
+                      className="aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer group"
                       onClick={() => openLightbox(index)}
                     >
                       <img 
@@ -183,13 +183,6 @@ export const PropertyDetailsPage: React.FC = () => {
                         alt={`Property ${index + 1}`} 
                         className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" 
                       />
-                      {index === 5 && property.images.length > 6 && (
-                        <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                          <span className="text-white text-2xl font-bold">
-                            +{property.images.length - 6}
-                          </span>
-                        </div>
-                      )}
                     </div>
                   ))}
                 </div>

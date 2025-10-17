@@ -54,8 +54,8 @@ export const PropertiesList: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Filters and Actions */}
-      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-        <div className="relative flex-1">
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+        <div className="relative w-full sm:w-96">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             placeholder="Search by name or location..."
@@ -64,49 +64,47 @@ export const PropertiesList: React.FC = () => {
             className="pl-10"
           />
         </div>
-        <div className="flex flex-col sm:flex-row gap-3 sm:ml-auto">
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full sm:w-40">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="listed">Listed</SelectItem>
-              <SelectItem value="unlisted">Unlisted</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={cleaningFilter} onValueChange={setCleaningFilter}>
-            <SelectTrigger className="w-full sm:w-40">
-              <SelectValue placeholder="Cleaning" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Cleaning</SelectItem>
-              <SelectItem value="clean">Clean</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="dirty">Dirty</SelectItem>
-            </SelectContent>
-          </Select>
-          <div className="flex gap-2">
-            <Button
-              variant={viewMode === 'grid' ? 'default' : 'outline'}
-              size="icon"
-              onClick={() => setViewMode('grid')}
-            >
-              <Grid3x3 className="w-4 h-4" />
-            </Button>
-            <Button
-              variant={viewMode === 'list' ? 'default' : 'outline'}
-              size="icon"
-              onClick={() => setViewMode('list')}
-            >
-              <List className="w-4 h-4" />
-            </Button>
-          </div>
-          <Button onClick={() => navigate('/properties/new')} className="gap-2 whitespace-nowrap">
-            <Plus className="w-4 h-4" />
-            Add New Property
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-full sm:w-40">
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Status</SelectItem>
+            <SelectItem value="listed">Listed</SelectItem>
+            <SelectItem value="unlisted">Unlisted</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select value={cleaningFilter} onValueChange={setCleaningFilter}>
+          <SelectTrigger className="w-full sm:w-40">
+            <SelectValue placeholder="Cleaning" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Cleaning</SelectItem>
+            <SelectItem value="clean">Clean</SelectItem>
+            <SelectItem value="in_progress">In Progress</SelectItem>
+            <SelectItem value="dirty">Dirty</SelectItem>
+          </SelectContent>
+        </Select>
+        <div className="flex gap-2">
+          <Button
+            variant={viewMode === 'grid' ? 'default' : 'outline'}
+            size="icon"
+            onClick={() => setViewMode('grid')}
+          >
+            <Grid3x3 className="w-4 h-4" />
+          </Button>
+          <Button
+            variant={viewMode === 'list' ? 'default' : 'outline'}
+            size="icon"
+            onClick={() => setViewMode('list')}
+          >
+            <List className="w-4 h-4" />
           </Button>
         </div>
+        <Button onClick={() => navigate('/properties/new')} className="gap-2 ml-auto whitespace-nowrap">
+          <Plus className="w-4 h-4" />
+          Add New Property
+        </Button>
       </div>
 
       {/* Results count */}
@@ -133,51 +131,30 @@ export const PropertiesList: React.FC = () => {
           ))}
         </div>
       ) : (
-        <>
-          {/* Desktop Table View */}
-          <div className="hidden md:block overflow-x-auto">
-            <div className="min-w-[900px]">
-              {/* Table Header */}
-              <div className="grid grid-cols-12 gap-4 p-4 bg-muted/50 rounded-lg font-semibold text-sm text-foreground mb-2">
-                <div className="col-span-1">Image</div>
-                <div className="col-span-2">Property Name</div>
-                <div className="col-span-1">Type</div>
-                <div className="col-span-2">Location</div>
-                <div className="col-span-2">Listing Status</div>
-                <div className="col-span-2">Cleaning Status</div>
-                <div className="col-span-1">Channels</div>
-                <div className="col-span-1">Actions</div>
-              </div>
-              {/* Table Rows */}
-              <div className="space-y-2">
-                {paginatedProperties.map(property => (
-                  <PropertyCard
-                    key={property.id}
-                    property={property}
-                    viewMode={viewMode}
-                    onView={handleView}
-                    onDuplicate={handleDuplicate}
-                    onDelete={handleDelete}
-                  />
-                ))}
-              </div>
-            </div>
+        <div className="overflow-x-auto">
+          {/* Table Header */}
+          <div className="min-w-[800px] grid grid-cols-12 gap-4 p-4 bg-muted/50 rounded-lg font-semibold text-sm text-foreground mb-2">
+            <div className="col-span-1">Image</div>
+            <div className="col-span-3">Property Name</div>
+            <div className="col-span-2">Type</div>
+            <div className="col-span-2">Location</div>
+            <div className="col-span-2">Status</div>
+            <div className="col-span-2">Actions</div>
           </div>
-
-          {/* Mobile/Tablet Card View */}
-          <div className="md:hidden space-y-3">
+          {/* Table Rows */}
+          <div className="space-y-2">
             {paginatedProperties.map(property => (
               <PropertyCard
                 key={property.id}
                 property={property}
-                viewMode="mobile-list"
+                viewMode={viewMode}
                 onView={handleView}
                 onDuplicate={handleDuplicate}
                 onDelete={handleDelete}
               />
             ))}
           </div>
-        </>
+        </div>
       )}
 
       {/* Pagination */}

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, Star, Upload, Plus } from 'lucide-react';
+import { X, Star } from 'lucide-react';
 import { Badge } from '@/components/common/Badge';
 
 interface ImageData {
@@ -60,29 +60,6 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
     });
   };
 
-  const handleAddImages = () => {
-    // Simulated file handling
-    const mockImage = `https://images.unsplash.com/photo-${Date.now()}?w=800&h=600&fit=crop`;
-    const newImage: ImageData = {
-      url: mockImage,
-      description: '',
-      category: 'Other',
-      isCover: imageData.length === 0
-    };
-    setImageData(prev => [...prev, newImage]);
-  };
-
-  const handleRemoveImage = (index: number) => {
-    setImageData(prev => {
-      const updated = prev.filter((_, i) => i !== index);
-      // If removing cover image and there are still images, make first one cover
-      if (prev[index].isCover && updated.length > 0) {
-        updated[0].isCover = true;
-      }
-      return updated;
-    });
-  };
-
   const handleSave = () => {
     // In a real app, this would save the image data
     console.log('Saving image data:', imageData);
@@ -93,18 +70,10 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-6xl max-h-[90vh] overflow-hidden flex flex-col p-0">
         <DialogHeader className="p-6 pb-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <DialogTitle>Manage Property Images</DialogTitle>
-              <DialogDescription>
-                Add descriptions, categorize images, and select a cover image
-              </DialogDescription>
-            </div>
-            <Button onClick={handleAddImages} size="sm" className="gap-2">
-              <Plus className="w-4 h-4" />
-              Add Images
-            </Button>
-          </div>
+          <DialogTitle>Manage Property Images</DialogTitle>
+          <DialogDescription>
+            Add descriptions, categorize images, and select a cover image
+          </DialogDescription>
         </DialogHeader>
 
         <div className="flex-1 overflow-auto px-6">
@@ -116,7 +85,7 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
                 {imageData.map((img, index) => (
                   <div
                     key={index}
-                    className={`relative aspect-video rounded-lg overflow-hidden cursor-pointer border-2 transition-all group ${
+                    className={`relative aspect-video rounded-lg overflow-hidden cursor-pointer border-2 transition-all ${
                       selectedIndex === index
                         ? 'border-primary ring-2 ring-primary/20'
                         : 'border-transparent hover:border-muted'
@@ -128,15 +97,6 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
                       alt={`Property ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleRemoveImage(index);
-                      }}
-                      className="absolute top-2 right-2 bg-danger text-danger-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
                     {img.isCover && (
                       <div className="absolute top-2 left-2">
                         <Badge className="bg-primary text-primary-foreground flex items-center gap-1">
@@ -149,13 +109,6 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
                       <div className="absolute bottom-2 left-2">
                         <Badge variant="default" className="text-xs">
                           {img.category}
-                        </Badge>
-                      </div>
-                    )}
-                    {img.description && (
-                      <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Badge variant="info" className="text-xs max-w-[100px] truncate">
-                          {img.description}
                         </Badge>
                       </div>
                     )}
