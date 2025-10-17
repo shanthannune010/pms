@@ -33,41 +33,58 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
   if (viewMode === 'list') {
     return (
-      <div className="min-w-[900px] grid grid-cols-12 gap-4 p-4 bg-card hover:bg-accent/50 rounded-lg transition-colors border border-border items-center">
-        <div className="col-span-1">
-          <img
-            src={property.images[0]}
-            alt={property.name}
-            className="w-16 h-16 object-cover rounded-lg"
-          />
+      <div className="flex items-center gap-4 p-4 bg-card border border-border rounded-lg hover:shadow-md transition-shadow cursor-pointer" onClick={() => onView(property)}>
+        <img
+          src={property.images[0]}
+          alt={property.name}
+          className="w-24 h-20 object-cover rounded-md flex-shrink-0"
+        />
+        <div className="flex-1 min-w-0">
+          <h3 className="font-semibold text-foreground truncate">{property.name}</h3>
+          <div className="flex items-center gap-2 mt-1">
+            <Badge variant="default" className="text-xs">
+              {getPropertyTypeLabel(property.propertyType)}
+            </Badge>
+            <div className="flex items-center gap-1 text-muted-foreground text-xs">
+              <MapPin className="w-3 h-3" />
+              <span>{property.location.city}, {property.location.state}</span>
+            </div>
+          </div>
         </div>
-        <div className="col-span-2">
-          <h3 className="font-semibold text-foreground text-sm">{property.name}</h3>
-          {property.nickname && <p className="text-xs text-muted-foreground">{property.nickname}</p>}
-        </div>
-        <div className="col-span-2">
-          <span className="text-sm text-foreground">{getPropertyTypeLabel(property.propertyType)}</span>
-        </div>
-        <div className="col-span-2">
-          <span className="text-sm text-foreground">{property.location.city}, {property.location.state}</span>
-        </div>
-        <div className="col-span-2">
-          <Badge className={getPropertyStatusColor(property.status)}>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <Badge className={`${getPropertyStatusColor(property.status)} text-white text-xs font-medium`}>
             {property.status === 'listed' ? 'Listed' : 'Unlisted'}
           </Badge>
-        </div>
-        <div className="col-span-2">
-          <Badge className={getCleaningStatusColor(property.cleaningStatus)}>
+          <Badge className={`${getCleaningStatusColor(property.cleaningStatus)} text-white text-xs`}>
             {property.cleaningStatus.replace('_', ' ')}
           </Badge>
+          {property.connectedChannels.length > 0 && (
+            <div className="flex gap-1">
+              {property.connectedChannels.map(channel => (
+                <span key={channel} className="text-base" title={channel}>
+                  {channelIcons[channel]}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
-        <div className="col-span-1 flex flex-wrap gap-1">
-          {property.connectedChannels.map(channel => (
-            <Badge key={channel} variant="default" className="text-xs">
-              {channel === 'airbnb' ? 'A' : channel === 'booking' ? 'B' : 'V'}
-            </Badge>
-          ))}
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+            <Button variant="ghost" size="icon" className="flex-shrink-0">
+              ⋮
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDuplicate(property); }}>
+              <Copy className="w-4 h-4 mr-2" />
+              Duplicate
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDelete(property); }} className="text-danger">
+              <Trash2 className="w-4 h-4 mr-2" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     );
   }

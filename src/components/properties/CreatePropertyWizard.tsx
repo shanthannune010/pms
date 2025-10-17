@@ -6,7 +6,7 @@ import { RoomsBedsStep } from './steps/RoomsBedsStep';
 import { AmenitiesStep } from './steps/AmenitiesStep';
 import { PricingStep } from './steps/PricingStep';
 import { PoliciesStep } from './steps/PoliciesStep';
-import { ImagesStepEnhanced } from './steps/ImagesStepEnhanced';
+import { ImagesStep } from './steps/ImagesStep';
 import { SettingsStep } from './steps/SettingsStep';
 import { Property } from '@/data/propertyData';
 import { useNavigate } from 'react-router-dom';
@@ -32,7 +32,7 @@ const steps = [
   { id: 4, title: 'Amenities', component: AmenitiesStep },
   { id: 5, title: 'Pricing & Availability', component: PricingStep },
   { id: 6, title: 'Policies', component: PoliciesStep },
-  { id: 7, title: 'Images', component: ImagesStepEnhanced },
+  { id: 7, title: 'Images', component: ImagesStep },
   { id: 8, title: 'Settings', component: SettingsStep },
 ];
 

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { X, Star, Plus } from 'lucide-react';
+import { X, Star } from 'lucide-react';
 import { Badge } from '@/components/common/Badge';
 
 interface ImageData {
@@ -18,7 +18,6 @@ interface ImageManagementModalProps {
   isOpen: boolean;
   onClose: () => void;
   images: string[];
-  onSave?: (images: ImageData[]) => void;
 }
 
 const imageCategories = [
@@ -36,8 +35,7 @@ const imageCategories = [
 export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
   isOpen,
   onClose,
-  images,
-  onSave
+  images
 }) => {
   const [imageData, setImageData] = useState<ImageData[]>(
     images.map((url, index) => ({
@@ -63,37 +61,9 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
   };
 
   const handleSave = () => {
-    if (onSave) {
-      onSave(imageData);
-    }
+    // In a real app, this would save the image data
     console.log('Saving image data:', imageData);
     onClose();
-  };
-
-  const handleAddImages = () => {
-    // Simulated file handling
-    const mockImage = `https://images.unsplash.com/photo-${Date.now()}?w=800&h=600&fit=crop`;
-    setImageData(prev => [...prev, {
-      url: mockImage,
-      description: '',
-      category: 'Other',
-      isCover: prev.length === 0
-    }]);
-  };
-
-  const handleRemoveImage = (index: number) => {
-    setImageData(prev => {
-      const updated = prev.filter((_, i) => i !== index);
-      // If we removed the cover image and there are images left, set first as cover
-      if (imageData[index].isCover && updated.length > 0) {
-        updated[0].isCover = true;
-      }
-      return updated;
-    });
-    // Adjust selected index if needed
-    if (selectedIndex >= imageData.length - 1) {
-      setSelectedIndex(Math.max(0, imageData.length - 2));
-    }
   };
 
   return (
@@ -102,7 +72,7 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
         <DialogHeader className="p-6 pb-4">
           <DialogTitle>Manage Property Images</DialogTitle>
           <DialogDescription>
-            Add descriptions, categorize images, select a cover image, and manage your photos
+            Add descriptions, categorize images, and select a cover image
           </DialogDescription>
         </DialogHeader>
 
@@ -110,18 +80,12 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-6">
             {/* Image Grid */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-semibold text-foreground">Images ({imageData.length})</h3>
-                <Button size="sm" onClick={handleAddImages} className="gap-2">
-                  <Plus className="w-4 h-4" />
-                  Add Images
-                </Button>
-              </div>
+              <h3 className="font-semibold text-foreground">Images ({images.length})</h3>
               <div className="grid grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-2">
                 {imageData.map((img, index) => (
                   <div
                     key={index}
-                    className={`relative aspect-video rounded-lg overflow-hidden cursor-pointer border-2 transition-all group ${
+                    className={`relative aspect-video rounded-lg overflow-hidden cursor-pointer border-2 transition-all ${
                       selectedIndex === index
                         ? 'border-primary ring-2 ring-primary/20'
                         : 'border-transparent hover:border-muted'
@@ -133,15 +97,6 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
                       alt={`Property ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleRemoveImage(index);
-                      }}
-                      className="absolute top-2 right-2 bg-danger text-danger-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
                     {img.isCover && (
                       <div className="absolute top-2 left-2">
                         <Badge className="bg-primary text-primary-foreground flex items-center gap-1">
@@ -154,13 +109,6 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
                       <div className="absolute bottom-2 left-2">
                         <Badge variant="default" className="text-xs">
                           {img.category}
-                        </Badge>
-                      </div>
-                    )}
-                    {img.description && (
-                      <div className="absolute bottom-2 right-2">
-                        <Badge variant="default" className="text-xs">
-                          📝
                         </Badge>
                       </div>
                     )}

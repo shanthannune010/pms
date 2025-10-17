@@ -167,12 +167,12 @@ export const PropertyDetailsPage: React.FC = () => {
                   Property Images
                 </h3>
                 <Button variant="outline" size="sm" onClick={() => setImageManagementOpen(true)}>
-                  Manage
+                  View All
                 </Button>
               </div>
               <div className="p-4">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-                  {property.images.slice(0, 5).map((image, index) => (
+                  {property.images.slice(0, 6).map((image, index) => (
                     <div 
                       key={index} 
                       className="aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer group"
@@ -185,21 +185,6 @@ export const PropertyDetailsPage: React.FC = () => {
                       />
                     </div>
                   ))}
-                  {property.images.length > 5 && (
-                    <div 
-                      className="aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer group relative"
-                      onClick={() => setImageManagementOpen(true)}
-                    >
-                      <img 
-                        src={property.images[5]} 
-                        alt="Property 6" 
-                        className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" 
-                      />
-                      <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                        <span className="text-white font-semibold text-lg">+{property.images.length - 5}</span>
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
