@@ -138,15 +138,14 @@ export const PropertiesList: React.FC = () => {
           <div className="hidden md:block overflow-x-auto">
             <div className="min-w-[900px]">
               {/* Table Header */}
-              <div className="grid grid-cols-12 gap-4 p-4 bg-muted/50 rounded-t-lg font-semibold text-sm text-foreground border-b border-border">
-                <div className="col-span-1">Image</div>
-                <div className="col-span-3">Property Name</div>
-                <div className="col-span-1">Type</div>
-                <div className="col-span-2">Location</div>
-                <div className="col-span-2">Listing Status</div>
-                <div className="col-span-1">Cleaning</div>
-                <div className="col-span-1">Channels</div>
-                <div className="col-span-1">Actions</div>
+              <div className="flex items-center gap-4 p-4 pr-16 bg-muted/50 rounded-t-lg font-semibold text-sm text-foreground border-b border-border">
+                <div className="w-20">Image</div>
+                <div className="flex-[3]">Property Name</div>
+                <div className="w-24">Type</div>
+                <div className="flex-[2]">Location</div>
+                <div className="flex-[2]">Listing Status</div>
+                <div className="w-32">Cleaning</div>
+                <div className="w-24">Channels</div>
               </div>
               {/* Table Rows */}
               <div className="bg-card rounded-b-lg border border-t-0 border-border">

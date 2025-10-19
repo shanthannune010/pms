@@ -110,9 +110,9 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   // Desktop List View (Table Row)
   if (viewMode === 'list') {
     return (
-      <div className="grid grid-cols-12 gap-4 p-4 border-b border-border hover:bg-muted/30 transition-colors items-center">
+      <div className="relative flex items-center gap-4 p-4 pr-16 border-b border-border hover:bg-muted/30 transition-colors">
         {/* Image */}
-        <div className="col-span-1">
+        <div className="w-20 flex-shrink-0">
           <img
             src={property.images[0]}
             alt={property.name}
@@ -122,7 +122,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         </div>
         
         {/* Property Name */}
-        <div className="col-span-3">
+        <div className="flex-[3] min-w-0">
           <h3 
             className="font-medium text-foreground cursor-pointer hover:text-primary truncate"
             onClick={() => onView(property)}
@@ -132,14 +132,14 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         </div>
         
         {/* Type */}
-        <div className="col-span-1">
+        <div className="w-24 flex-shrink-0">
           <span className="text-sm text-foreground">
             {getPropertyTypeLabel(property.propertyType)}
           </span>
         </div>
         
         {/* Location */}
-        <div className="col-span-2">
+        <div className="flex-[2] min-w-0">
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <MapPin className="w-3 h-3 flex-shrink-0" />
             <span className="truncate">{property.location.city}, {property.location.state}</span>
@@ -147,21 +147,21 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         </div>
         
         {/* Listing Status */}
-        <div className="col-span-2">
+        <div className="flex-[2] flex-shrink-0">
           <Badge className={`${getPropertyStatusColor(property.status)} text-white text-xs`}>
             {property.status === 'listed' ? 'Listed' : 'Unlisted'}
           </Badge>
         </div>
         
         {/* Cleaning Status */}
-        <div className="col-span-1">
-          <Badge className={`${getCleaningStatusColor(property.cleaningStatus)} text-white text-xs`}>
+        <div className="w-32 flex-shrink-0">
+          <Badge className={`${getCleaningStatusColor(property.cleaningStatus)} text-white text-xs whitespace-nowrap`}>
             {property.cleaningStatus.replace('_', ' ')}
           </Badge>
         </div>
         
         {/* Channels */}
-        <div className="col-span-1">
+        <div className="w-24 flex-shrink-0">
           {property.connectedChannels.length > 0 ? (
             <div className="flex gap-1">
               {property.connectedChannels.map(channel => (
@@ -175,8 +175,8 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
           )}
         </div>
         
-        {/* Actions */}
-        <div className="col-span-1 flex justify-end">
+        {/* Actions - Positioned at the end */}
+        <div className="absolute right-4 top-1/2 -translate-y-1/2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon">
