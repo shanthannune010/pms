@@ -82,7 +82,7 @@ export const PropertyDetailsPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background pb-8 overflow-x-hidden">
+    <div className="min-h-screen bg-background pb-8 overflow-x-hidden w-full max-w-full">
       {/* Header */}
       <div className="bg-card border-b border-border sticky top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
@@ -145,23 +145,23 @@ export const PropertyDetailsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8">
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 w-full">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6 w-full max-w-full">
           {/* Main Content */}
-          <div className="xl:col-span-2 space-y-6">
+          <div className="xl:col-span-2 space-y-4 sm:space-y-6 w-full max-w-full min-w-0">
             {/* Image Gallery */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden">
+            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
-                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
+                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate">
                   <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-                  <span>Property Images</span>
+                  <span className="truncate">Property Images</span>
                 </h3>
-                <Button variant="outline" size="sm" onClick={() => setImageManagementOpen(true)} className="flex-shrink-0 text-xs sm:text-sm">
+                <Button variant="outline" size="sm" onClick={() => setImageManagementOpen(true)} className="flex-shrink-0 text-xs sm:text-sm whitespace-nowrap">
                   Manage
                 </Button>
               </div>
-              <div className="p-3 sm:p-4">
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4">
+              <div className="p-3 sm:p-4 w-full">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-4 w-full">
                   {property.images.slice(0, 6).map((image, index) => (
                     <div 
                       key={index} 
@@ -188,19 +188,19 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Property Information */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden">
+            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
-                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
+                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <Home className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
                   <span className="truncate">Property Information</span>
                 </h3>
-                <Button variant="outline" size="sm" onClick={() => handleEdit('Property Information', property)} className="flex-shrink-0 text-xs sm:text-sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Property Information', property)} className="flex-shrink-0 text-xs sm:text-sm whitespace-nowrap">
                   <Edit className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
                   <span className="hidden sm:inline">Edit</span>
                 </Button>
               </div>
-              <div className="p-3 sm:p-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div className="p-3 sm:p-4 w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 w-full">
                   <DetailItem label="Property Name" value={property.name} />
                   <DetailItem label="Property Type" value={getPropertyTypeLabel(property.propertyType)} />
                   <DetailItem label="Listing Type" value={property.listingType === 'entire_home' ? 'Entire Home' : 'Private Room'} />
@@ -213,26 +213,26 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Location */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden">
+            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
-                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
+                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <MapPin className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-                  <span>Location</span>
+                  <span className="truncate">Location</span>
                 </h3>
-                <Button variant="outline" size="sm" onClick={() => handleEdit('Location', property)} className="flex-shrink-0 text-xs sm:text-sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Location', property)} className="flex-shrink-0 text-xs sm:text-sm whitespace-nowrap">
                   <Edit className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
                   <span className="hidden sm:inline">Edit</span>
                 </Button>
               </div>
-              <div className="p-3 sm:p-4">
-                <div className="space-y-2">
-                  <p className="text-foreground">{property.location.street || 'Undefined'}</p>
-                  <p className="text-foreground">
+              <div className="p-3 sm:p-4 w-full">
+                <div className="space-y-2 w-full break-words">
+                  <p className="text-sm sm:text-base text-foreground break-words">{property.location.street || 'Undefined'}</p>
+                  <p className="text-sm sm:text-base text-foreground break-words">
                     {property.location.city}, {property.location.state} {property.location.zipCode || ''}
                   </p>
-                  <p className="text-foreground">{property.location.country}</p>
+                  <p className="text-sm sm:text-base text-foreground break-words">{property.location.country}</p>
                   {property.location.latitude && property.location.longitude && (
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs sm:text-sm text-muted-foreground break-words">
                       Coordinates: {property.location.latitude.toFixed(4)}, {property.location.longitude.toFixed(4)}
                     </p>
                   )}
@@ -241,75 +241,75 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Rooms & Beds */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden">
+            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
-                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
+                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <Users className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-                  <span>Rooms & Beds</span>
+                  <span className="truncate">Rooms & Beds</span>
                 </h3>
-                <Button variant="outline" size="sm" onClick={() => handleEdit('Rooms & Beds', property)} className="flex-shrink-0 text-xs sm:text-sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Rooms & Beds', property)} className="flex-shrink-0 text-xs sm:text-sm whitespace-nowrap">
                   <Edit className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
                   <span className="hidden sm:inline">Edit</span>
                 </Button>
               </div>
-              <div className="p-3 sm:p-4">
-                <div className="space-y-3">
+              <div className="p-3 sm:p-4 w-full">
+                <div className="space-y-3 w-full">
                   {property.rooms.length > 0 ? property.rooms.map((room) => (
-                    <div key={room.id} className="border border-border rounded-lg p-4">
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-semibold text-foreground">{room.name}</h4>
-                        <Badge variant={room.isShared ? 'warning' : 'default'}>
+                    <div key={room.id} className="border border-border rounded-lg p-3 sm:p-4 w-full">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <h4 className="font-semibold text-sm sm:text-base text-foreground truncate min-w-0">{room.name}</h4>
+                        <Badge variant={room.isShared ? 'warning' : 'default'} className="flex-shrink-0 text-xs whitespace-nowrap">
                           {room.isShared ? 'Shared' : 'Private'}
                         </Badge>
                       </div>
                       {room.beds && room.beds.length > 0 && (
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-xs sm:text-sm text-muted-foreground">
                           {room.beds.length} bed(s)
                         </p>
                       )}
                     </div>
-                  )) : <p className="text-muted-foreground">Undefined</p>}
+                  )) : <p className="text-xs sm:text-sm text-muted-foreground">Undefined</p>}
                 </div>
               </div>
             </div>
 
             {/* Amenities */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden">
+            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
-                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
+                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <Settings className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-                  <span>Amenities</span>
+                  <span className="truncate">Amenities</span>
                 </h3>
-                <Button variant="outline" size="sm" onClick={() => handleEdit('Amenities', property)} className="flex-shrink-0 text-xs sm:text-sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Amenities', property)} className="flex-shrink-0 text-xs sm:text-sm whitespace-nowrap">
                   <Edit className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
                   <span className="hidden sm:inline">Edit</span>
                 </Button>
               </div>
-              <div className="p-3 sm:p-4">
-                <div className="flex flex-wrap gap-2">
+              <div className="p-3 sm:p-4 w-full">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2 w-full">
                   {property.amenities.length > 0 ? property.amenities.map((amenity, index) => (
-                    <Badge key={index} variant="default" className="text-xs">
+                    <Badge key={index} variant="default" className="text-xs break-words max-w-full">
                       {amenity}
                     </Badge>
-                  )) : <p className="text-muted-foreground">Undefined</p>}
+                  )) : <p className="text-xs sm:text-sm text-muted-foreground">Undefined</p>}
                 </div>
               </div>
             </div>
 
             {/* Pricing & Availability */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden">
+            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
-                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
+                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
                   <span className="truncate">Pricing & Availability</span>
                 </h3>
-                <Button variant="outline" size="sm" onClick={() => handleEdit('Pricing & Availability', property)} className="flex-shrink-0 text-xs sm:text-sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Pricing & Availability', property)} className="flex-shrink-0 text-xs sm:text-sm whitespace-nowrap">
                   <Edit className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
                   <span className="hidden sm:inline">Edit</span>
                 </Button>
               </div>
-              <div className="p-3 sm:p-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+              <div className="p-3 sm:p-4 w-full">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 w-full">
                   <DetailItem label="Weekday Price" value={`$${property.pricing.weekdayPrice}/night`} />
                   <DetailItem label="Weekend Price" value={`$${property.pricing.weekendPrice}/night`} />
                   <DetailItem label="Cleaning Fee" value={`$${property.pricing.cleaningFee}`} />
@@ -322,50 +322,50 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Description */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden">
+            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
-                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
+                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <FileText className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-                  <span>Description</span>
+                  <span className="truncate">Description</span>
                 </h3>
-                <Button variant="outline" size="sm" onClick={() => handleEdit('Description', property)} className="flex-shrink-0 text-xs sm:text-sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Description', property)} className="flex-shrink-0 text-xs sm:text-sm whitespace-nowrap">
                   <Edit className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
                   <span className="hidden sm:inline">Edit</span>
                 </Button>
               </div>
-              <div className="p-3 sm:p-4 space-y-3 sm:space-y-4">
-                <div>
-                  <h4 className="font-medium text-foreground mb-2">Title</h4>
-                  <p className="text-muted-foreground">{property.description?.title || 'Undefined'}</p>
+              <div className="p-3 sm:p-4 space-y-3 sm:space-y-4 w-full">
+                <div className="w-full min-w-0">
+                  <h4 className="font-medium text-sm sm:text-base text-foreground mb-2">Title</h4>
+                  <p className="text-xs sm:text-sm text-muted-foreground break-words">{property.description?.title || 'Undefined'}</p>
                 </div>
-                <div>
-                  <h4 className="font-medium text-foreground mb-2">Summary</h4>
-                  <p className="text-muted-foreground">{property.description?.summary || 'Undefined'}</p>
+                <div className="w-full min-w-0">
+                  <h4 className="font-medium text-sm sm:text-base text-foreground mb-2">Summary</h4>
+                  <p className="text-xs sm:text-sm text-muted-foreground break-words">{property.description?.summary || 'Undefined'}</p>
                 </div>
-                <div>
-                  <h4 className="font-medium text-foreground mb-2">The Space</h4>
-                  <p className="text-muted-foreground">{property.description?.space || 'Undefined'}</p>
+                <div className="w-full min-w-0">
+                  <h4 className="font-medium text-sm sm:text-base text-foreground mb-2">The Space</h4>
+                  <p className="text-xs sm:text-sm text-muted-foreground break-words">{property.description?.space || 'Undefined'}</p>
                 </div>
-                <div>
-                  <h4 className="font-medium text-foreground mb-2">The Neighborhood</h4>
-                  <p className="text-muted-foreground">{property.description?.neighborhood || 'Undefined'}</p>
+                <div className="w-full min-w-0">
+                  <h4 className="font-medium text-sm sm:text-base text-foreground mb-2">The Neighborhood</h4>
+                  <p className="text-xs sm:text-sm text-muted-foreground break-words">{property.description?.neighborhood || 'Undefined'}</p>
                 </div>
               </div>
             </div>
 
             {/* Policies */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden">
+            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
-                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
+                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <Shield className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-                  <span>Policies</span>
+                  <span className="truncate">Policies</span>
                 </h3>
-                <Button variant="outline" size="sm" onClick={() => handleEdit('Policies', property)} className="flex-shrink-0 text-xs sm:text-sm">
+                <Button variant="outline" size="sm" onClick={() => handleEdit('Policies', property)} className="flex-shrink-0 text-xs sm:text-sm whitespace-nowrap">
                   <Edit className="w-3 h-3 sm:w-4 sm:h-4 sm:mr-2" />
                   <span className="hidden sm:inline">Edit</span>
                 </Button>
               </div>
-              <div className="p-3 sm:p-4 space-y-3 sm:space-y-4">
+              <div className="p-3 sm:p-4 space-y-3 sm:space-y-4 w-full">
                 <div>
                   <h4 className="font-semibold text-foreground mb-3">House Rules</h4>
                   <div className="space-y-2">
@@ -385,29 +385,29 @@ export const PropertyDetailsPage: React.FC = () => {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-4 sm:space-y-6">
+          <div className="space-y-4 sm:space-y-6 w-full max-w-full min-w-0">
             {/* Status Card */}
-            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4 w-full">
               <div className="flex items-center justify-between mb-2 sm:mb-3 gap-2">
-                <h3 className="font-semibold text-sm sm:text-base text-foreground">Status</h3>
+                <h3 className="font-semibold text-sm sm:text-base text-foreground truncate min-w-0">Status</h3>
                 <Button variant="ghost" size="sm" onClick={() => handleEdit('Status', property)} className="flex-shrink-0">
                   <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                 </Button>
               </div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs sm:text-sm text-muted-foreground">Current Status</span>
-                <Badge variant={property.status === 'listed' ? 'success' : 'default'} className="text-xs">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-xs sm:text-sm text-muted-foreground truncate min-w-0">Current Status</span>
+                <Badge variant={property.status === 'listed' ? 'success' : 'default'} className="text-xs flex-shrink-0 whitespace-nowrap">
                   {property.status === 'listed' ? 'Listed' : 'Unlisted'}
                 </Badge>
               </div>
-              <p className="text-xs text-muted-foreground">Last updated: {property.lastUpdated}</p>
+              <p className="text-xs text-muted-foreground break-words">Last updated: {property.lastUpdated}</p>
             </div>
 
             {/* Property Score Card */}
-            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
-              <h3 className="font-semibold text-sm sm:text-base text-foreground mb-2 sm:mb-3 flex items-center gap-2">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4 w-full">
+              <h3 className="font-semibold text-sm sm:text-base text-foreground mb-2 sm:mb-3 flex items-center gap-2 truncate">
                 <Star className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-                Property Score
+                <span className="truncate">Property Score</span>
               </h3>
               <div className="text-center mb-2 sm:mb-3">
                 <div className="text-4xl sm:text-5xl font-bold text-primary mb-1">{property.score}</div>
@@ -429,20 +429,20 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Homeowner Card */}
-            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4 w-full">
               <div className="flex items-center justify-between mb-2 sm:mb-3 gap-2">
-                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2">
+                <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <Building2 className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
-                  Homeowner
+                  <span className="truncate">Homeowner</span>
                 </h3>
                 <Button variant="ghost" size="sm" onClick={() => handleEdit('Homeowner', property)} className="flex-shrink-0">
                   <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                 </Button>
               </div>
               {property.ownerId ? (
-                <div className="space-y-1 sm:space-y-2">
-                  <p className="text-xs sm:text-sm text-foreground break-words">Owner ID: {property.ownerId}</p>
-                  <p className="text-xs text-muted-foreground break-words">email@domain.com</p>
+                <div className="space-y-1 sm:space-y-2 w-full min-w-0">
+                  <p className="text-xs sm:text-sm text-foreground break-words overflow-wrap">Owner ID: {property.ownerId}</p>
+                  <p className="text-xs text-muted-foreground break-words overflow-wrap">email@domain.com</p>
                 </div>
               ) : (
                 <div className="space-y-1 sm:space-y-2">
@@ -452,14 +452,14 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Legal Info */}
-            <div className="bg-card border border-border rounded-lg p-3 sm:p-4">
+            <div className="bg-card border border-border rounded-lg p-3 sm:p-4 w-full">
               <div className="flex items-center justify-between mb-2 sm:mb-3 gap-2">
-                <h3 className="font-semibold text-sm sm:text-base text-foreground">Legal Information</h3>
+                <h3 className="font-semibold text-sm sm:text-base text-foreground truncate min-w-0">Legal Information</h3>
                 <Button variant="ghost" size="sm" onClick={() => handleEdit('Legal Information', property)} className="flex-shrink-0">
                   <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                 </Button>
               </div>
-              <div className="space-y-2 text-xs sm:text-sm">
+              <div className="space-y-2 text-xs sm:text-sm w-full min-w-0">
                 <DetailItem label="Legal Entity" value={property.legalEntity || '-'} />
                 <DetailItem label="Rental Agreement" value={property.rentalAgreement || '-'} />
                 <DetailItem label="Registration #" value={property.registrationNumber || '-'} />
