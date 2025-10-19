@@ -81,18 +81,6 @@ export const PropertyDetailsPage: React.FC = () => {
     showToast('info', 'Property score summary');
   };
 
-  const handleManageHomeowner = () => {
-    showToast('info', 'Manage homeowner');
-  };
-
-  const handleSearchAccount = () => {
-    showToast('info', 'Search for existing account');
-  };
-
-  const handleAddAccount = () => {
-    showToast('info', 'Add new homeowner account');
-  };
-
   return (
     <div className="min-h-screen bg-background pb-8">
       {/* Header */}
@@ -398,7 +386,12 @@ export const PropertyDetailsPage: React.FC = () => {
           <div className="space-y-6">
             {/* Status Card */}
             <div className="bg-card border border-border rounded-lg p-4">
-              <h3 className="font-semibold text-foreground mb-3">Status</h3>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-foreground">Status</h3>
+                <Button variant="ghost" size="sm" onClick={() => handleEdit('Status', property)}>
+                  <Edit className="w-4 h-4" />
+                </Button>
+              </div>
               <div className="flex items-center justify-between mb-2">
                 <span className="text-sm text-muted-foreground">Current Status</span>
                 <Badge variant={property.status === 'listed' ? 'success' : 'default'}>
@@ -435,26 +428,23 @@ export const PropertyDetailsPage: React.FC = () => {
 
             {/* Homeowner Card */}
             <div className="bg-card border border-border rounded-lg p-4">
-              <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2">
-                <Building2 className="w-5 h-5" />
-                Homeowner
-              </h3>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-foreground flex items-center gap-2">
+                  <Building2 className="w-5 h-5" />
+                  Homeowner
+                </h3>
+                <Button variant="ghost" size="sm" onClick={() => handleEdit('Homeowner', property)}>
+                  <Edit className="w-4 h-4" />
+                </Button>
+              </div>
               {property.ownerId ? (
                 <div className="space-y-2">
                   <p className="text-sm text-foreground">Owner ID: {property.ownerId}</p>
-                  <Button variant="outline" size="sm" className="w-full" onClick={handleManageHomeowner}>
-                    Manage
-                  </Button>
+                  <p className="text-xs text-muted-foreground">email@domain.com</p>
                 </div>
               ) : (
                 <div className="space-y-2">
-                  <p className="text-sm text-muted-foreground mb-3">No homeowner assigned</p>
-                  <Button variant="outline" size="sm" className="w-full mb-2" onClick={handleSearchAccount}>
-                    Search Existing Account
-                  </Button>
-                  <Button variant="outline" size="sm" className="w-full" onClick={handleAddAccount}>
-                    Add New Account
-                  </Button>
+                  <p className="text-sm text-muted-foreground">No homeowner assigned</p>
                 </div>
               )}
             </div>
