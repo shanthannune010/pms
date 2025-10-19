@@ -85,7 +85,7 @@ export const PropertyDetailsPage: React.FC = () => {
     <div className="min-h-screen bg-background pb-8 overflow-x-hidden w-full max-w-full">
       {/* Header */}
       <div className="bg-card border-b border-border sticky top-0 z-10 shadow-sm">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
+        <div className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8 py-2 sm:py-4">
           <div className="flex flex-col gap-3 sm:gap-4">
             <div className="flex items-center gap-2 w-full">
               <Button variant="ghost" size="sm" onClick={() => navigate('/properties')} className="flex-shrink-0 px-2">
@@ -131,26 +131,26 @@ export const PropertyDetailsPage: React.FC = () => {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="bg-card border-b border-border">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+      <div className="bg-card border-b border-border overflow-x-auto">
+        <div className="max-w-7xl mx-auto">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="w-full justify-start flex-wrap gap-1">
-              <TabsTrigger value="details" className="text-xs sm:text-sm">Details</TabsTrigger>
-              <TabsTrigger value="settings" className="text-xs sm:text-sm">Settings</TabsTrigger>
-              <TabsTrigger value="calendar" className="text-xs sm:text-sm">Calendar</TabsTrigger>
-              <TabsTrigger value="bookings" className="text-xs sm:text-sm">Bookings</TabsTrigger>
-              <TabsTrigger value="reviews" className="text-xs sm:text-sm">Reviews</TabsTrigger>
+            <TabsList className="w-full justify-start min-w-max px-3 sm:px-6 lg:px-8">
+              <TabsTrigger value="details" className="text-xs sm:text-sm whitespace-nowrap">Details</TabsTrigger>
+              <TabsTrigger value="settings" className="text-xs sm:text-sm whitespace-nowrap">Settings</TabsTrigger>
+              <TabsTrigger value="calendar" className="text-xs sm:text-sm whitespace-nowrap">Calendar</TabsTrigger>
+              <TabsTrigger value="bookings" className="text-xs sm:text-sm whitespace-nowrap">Bookings</TabsTrigger>
+              <TabsTrigger value="reviews" className="text-xs sm:text-sm whitespace-nowrap">Reviews</TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 w-full">
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 sm:gap-6 w-full max-w-full">
+      <div className="max-w-7xl mx-auto px-0 sm:px-6 lg:px-8 py-4 sm:py-8 w-full">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-0 sm:gap-6 w-full max-w-full">
           {/* Main Content */}
-          <div className="xl:col-span-2 space-y-4 sm:space-y-6 w-full max-w-full min-w-0">
+          <div className="xl:col-span-2 space-y-3 sm:space-y-6 w-full max-w-full min-w-0 px-3 sm:px-0">
             {/* Image Gallery */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
                 <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate">
                   <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
@@ -188,7 +188,7 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Property Information */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
                 <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <Home className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
@@ -213,7 +213,7 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Location */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
                 <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <MapPin className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
@@ -241,7 +241,7 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Rooms & Beds */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
                 <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <Users className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
@@ -274,7 +274,7 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Amenities */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
                 <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <Settings className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
@@ -297,7 +297,7 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Pricing & Availability */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
                 <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
@@ -322,7 +322,7 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Description */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
                 <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <FileText className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
@@ -354,7 +354,7 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Policies */}
-            <div className="bg-card border border-border rounded-lg overflow-hidden w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg overflow-hidden w-full">
               <div className="p-3 sm:p-4 border-b border-border flex items-center justify-between gap-2">
                 <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <Shield className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
@@ -385,9 +385,9 @@ export const PropertyDetailsPage: React.FC = () => {
           </div>
 
           {/* Sidebar */}
-          <div className="space-y-4 sm:space-y-6 w-full max-w-full min-w-0">
+          <div className="space-y-3 sm:space-y-6 w-full max-w-full min-w-0 px-3 sm:px-0">
             {/* Status Card */}
-            <div className="bg-card border border-border rounded-lg p-3 sm:p-4 w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg p-3 sm:p-4 w-full">
               <div className="flex items-center justify-between mb-2 sm:mb-3 gap-2">
                 <h3 className="font-semibold text-sm sm:text-base text-foreground truncate min-w-0">Status</h3>
                 <Button variant="ghost" size="sm" onClick={() => handleEdit('Status', property)} className="flex-shrink-0">
@@ -404,7 +404,7 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Property Score Card */}
-            <div className="bg-card border border-border rounded-lg p-3 sm:p-4 w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg p-3 sm:p-4 w-full">
               <h3 className="font-semibold text-sm sm:text-base text-foreground mb-2 sm:mb-3 flex items-center gap-2 truncate">
                 <Star className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
                 <span className="truncate">Property Score</span>
@@ -429,7 +429,7 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Homeowner Card */}
-            <div className="bg-card border border-border rounded-lg p-3 sm:p-4 w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg p-3 sm:p-4 w-full">
               <div className="flex items-center justify-between mb-2 sm:mb-3 gap-2">
                 <h3 className="font-semibold text-sm sm:text-base text-foreground flex items-center gap-2 truncate min-w-0">
                   <Building2 className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
@@ -452,7 +452,7 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
 
             {/* Legal Info */}
-            <div className="bg-card border border-border rounded-lg p-3 sm:p-4 w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg p-3 sm:p-4 w-full">
               <div className="flex items-center justify-between mb-2 sm:mb-3 gap-2">
                 <h3 className="font-semibold text-sm sm:text-base text-foreground truncate min-w-0">Legal Information</h3>
                 <Button variant="ghost" size="sm" onClick={() => handleEdit('Legal Information', property)} className="flex-shrink-0">
