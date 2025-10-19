@@ -4,10 +4,12 @@ import { properties, getPropertyTypeLabel } from '@/data/propertyData';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/common/Badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Switch } from '@/components/ui/switch';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { 
   ArrowLeft, Edit, Trash2, ExternalLink, MapPin, Home, 
   Users, DollarSign, Shield, Image as ImageIcon, Settings, 
-  Calendar, Star, FileText, ChevronLeft, ChevronRight, X, Building2
+  Calendar, Star, FileText, ChevronLeft, ChevronRight, X, Building2, CheckCircle, AlertCircle
 } from 'lucide-react';
 import { useToastContext } from '@/contexts/ToastContext';
 import { EditPropertyModal } from './EditPropertyModal';
@@ -26,6 +28,9 @@ export const PropertyDetailsPage: React.FC = () => {
   const [editData, setEditData] = useState<any>(null);
   const [imageManagementOpen, setImageManagementOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [statusToggleOpen, setStatusToggleOpen] = useState(false);
+  const [pendingStatus, setPendingStatus] = useState<'listed' | 'unlisted'>('listed');
+  const [scoreModalOpen, setScoreModalOpen] = useState(false);
 
   const property = properties.find(p => p.id === id);
 
@@ -73,12 +78,34 @@ export const PropertyDetailsPage: React.FC = () => {
     console.log('Saving data:', data);
   };
 
-  const handleViewScore = () => {
-    showToast('info', 'Property score details');
+  const handleStatusToggle = (checked: boolean) => {
+    setPendingStatus(checked ? 'listed' : 'unlisted');
+    setStatusToggleOpen(true);
   };
 
-  const handleViewScoreSummary = () => {
-    showToast('info', 'Property score summary');
+  const confirmStatusChange = () => {
+    showToast('success', `Property ${pendingStatus === 'listed' ? 'listed' : 'unlisted'} successfully`);
+    setStatusToggleOpen(false);
+  };
+
+  const getPropertyCompleteness = () => {
+    const sections = [
+      { name: 'Property Information', complete: !!(property.name && property.propertyType) },
+      { name: 'Location', complete: !!(property.location.city && property.location.state) },
+      { name: 'Rooms & Beds', complete: property.rooms.length > 0 },
+      { name: 'Amenities', complete: property.amenities.length > 0 },
+      { name: 'Pricing', complete: !!(property.pricing.weekdayPrice && property.pricing.weekendPrice) },
+      { name: 'Description', complete: !!(property.description?.title && property.description?.summary) },
+      { name: 'Images', complete: property.images.length >= 5 },
+      { name: 'Policies', complete: !!(property.policies.checkIn && property.policies.checkOut) },
+      { name: 'Legal Info', complete: !!(property.legalEntity || property.registrationNumber) },
+    ];
+    
+    const completeCount = sections.filter(s => s.complete).length;
+    const totalCount = sections.length;
+    const calculatedScore = Math.round((completeCount / totalCount) * 100);
+    
+    return { sections, completeCount, totalCount, calculatedScore };
   };
 
   return (
@@ -87,42 +114,86 @@ export const PropertyDetailsPage: React.FC = () => {
       <div className="bg-card border-b border-border sticky top-0 z-10 shadow-sm">
         <div className="w-full px-2 sm:px-6 lg:px-8 py-2 sm:py-4">
           <div className="flex flex-col gap-2 sm:gap-4">
-            <div className="flex items-center gap-1.5 w-full">
-              <Button variant="ghost" size="sm" onClick={() => navigate('/properties')} className="flex-shrink-0 px-1.5 sm:px-2">
-                <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 mr-0.5 sm:mr-1" />
-                <span className="text-xs sm:text-sm">Back</span>
+            {/* Mobile: Back Button */}
+            <div className="flex sm:hidden items-center gap-1.5 w-full">
+              <Button variant="ghost" size="sm" onClick={() => navigate('/properties')} className="flex-shrink-0 px-1.5">
+                <ArrowLeft className="w-3 h-3 mr-0.5" />
+                <span className="text-xs">Back</span>
+              </Button>
+            </div>
+            
+            {/* Desktop: Back + Title + Buttons in one row */}
+            <div className="hidden sm:flex items-center gap-3 w-full">
+              <Button variant="ghost" size="sm" onClick={() => navigate('/properties')} className="flex-shrink-0">
+                <ArrowLeft className="w-4 h-4 mr-1" />
+                <span className="text-sm">Back</span>
               </Button>
               <div className="flex-1 min-w-0">
-                <h1 className="text-sm sm:text-2xl font-bold text-foreground truncate">{property.name}</h1>
-                <div className="flex items-center gap-1 mt-0.5 sm:mt-1 flex-wrap">
-                  <span className="text-xs sm:text-sm text-muted-foreground flex items-center gap-0.5 sm:gap-1">
-                    <MapPin className="w-3 h-3 sm:w-4 sm:h-4 flex-shrink-0" />
-                    <span className="truncate">{property.location.city}, {property.location.state}</span>
-                  </span>
-                </div>
-                {property.status === 'unlisted' && (
-                  <div className="mt-1 text-warning text-xs sm:text-sm font-medium">
-                    ⚠️ This property is not active!
-                  </div>
-                )}
+                <h1 className="text-2xl font-bold text-foreground truncate">{property.name}</h1>
+              </div>
+              <div className="flex gap-2 flex-shrink-0">
+                <Button variant="outline" size="sm">
+                  <ExternalLink className="w-4 h-4 mr-1" />
+                  View on Website
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => navigate(`/properties/${id}/edit`)}>
+                  <Edit className="w-4 h-4 mr-1" />
+                  Edit
+                </Button>
+                <Button variant="outline" size="sm" onClick={handleDelete} className="text-danger hover:text-danger">
+                  <Trash2 className="w-4 h-4 mr-1" />
+                  Delete
+                </Button>
               </div>
             </div>
+
+            {/* Mobile: Title */}
+            <div className="sm:hidden flex-1 min-w-0">
+              <h1 className="text-sm font-bold text-foreground truncate">{property.name}</h1>
+              <div className="flex items-center gap-1 mt-0.5 flex-wrap">
+                <span className="text-xs text-muted-foreground flex items-center gap-0.5">
+                  <MapPin className="w-3 h-3 flex-shrink-0" />
+                  <span className="truncate">{property.location.city}, {property.location.state}</span>
+                </span>
+              </div>
+              {property.status === 'unlisted' && (
+                <div className="mt-1 text-warning text-xs font-medium">
+                  ⚠️ This property is not active!
+                </div>
+              )}
+            </div>
+
+            {/* Desktop: Location */}
+            <div className="hidden sm:flex items-center gap-1">
+              <span className="text-sm text-muted-foreground flex items-center gap-1">
+                <MapPin className="w-4 h-4 flex-shrink-0" />
+                <span className="truncate">{property.location.city}, {property.location.state}</span>
+              </span>
+              {property.status === 'unlisted' && (
+                <div className="ml-4 text-warning text-sm font-medium">
+                  ⚠️ This property is not active!
+                </div>
+              )}
+            </div>
+
             <div className="flex flex-wrap gap-1 sm:gap-2">
               {property.tags.map(tag => (
                 <Badge key={tag} variant="default" className="text-xs px-1.5 py-0.5">{tag}</Badge>
               ))}
             </div>
-            <div className="flex gap-1.5 sm:gap-2 w-full">
-              <Button variant="outline" size="sm" className="flex-1 text-xs sm:text-sm px-1.5 sm:px-3 min-w-0">
-                <ExternalLink className="w-3 h-3 sm:w-4 sm:h-4 mr-0.5 sm:mr-1 flex-shrink-0" />
+
+            {/* Mobile: Action Buttons */}
+            <div className="flex sm:hidden gap-1.5 w-full">
+              <Button variant="outline" size="sm" className="flex-1 text-xs px-1.5 min-w-0">
+                <ExternalLink className="w-3 h-3 mr-0.5 flex-shrink-0" />
                 <span className="hidden xs:inline truncate">View</span>
               </Button>
-              <Button variant="outline" size="sm" onClick={() => navigate(`/properties/${id}/edit`)} className="flex-1 text-xs sm:text-sm px-1.5 sm:px-3 min-w-0">
-                <Edit className="w-3 h-3 sm:w-4 sm:h-4 mr-0.5 sm:mr-1 flex-shrink-0" />
+              <Button variant="outline" size="sm" onClick={() => navigate(`/properties/${id}/edit`)} className="flex-1 text-xs px-1.5 min-w-0">
+                <Edit className="w-3 h-3 mr-0.5 flex-shrink-0" />
                 <span className="hidden xs:inline truncate">Edit</span>
               </Button>
-              <Button variant="outline" size="sm" onClick={handleDelete} className="flex-1 text-xs sm:text-sm px-1.5 sm:px-3 text-danger hover:text-danger min-w-0">
-                <Trash2 className="w-3 h-3 sm:w-4 sm:h-4 mr-0.5 sm:mr-1 flex-shrink-0" />
+              <Button variant="outline" size="sm" onClick={handleDelete} className="flex-1 text-xs px-1.5 text-danger hover:text-danger min-w-0">
+                <Trash2 className="w-3 h-3 mr-0.5 flex-shrink-0" />
                 <span className="hidden xs:inline truncate">Delete</span>
               </Button>
             </div>
@@ -162,27 +233,29 @@ export const PropertyDetailsPage: React.FC = () => {
               </div>
               <div className="p-2 sm:p-4 w-full">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-4 w-full">
-                  {property.images.slice(0, 6).map((image, index) => (
-                    <div 
-                      key={index} 
-                      className="aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer group relative"
-                      onClick={() => openLightbox(index)}
-                    >
-                      <img 
-                        src={image} 
-                        alt={`Property ${index + 1}`} 
-                        className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" 
-                      />
-                      {/* Overlay on last image if there are more */}
-                      {index === 5 && property.images.length > 6 && (
-                        <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
-                          <span className="text-white text-2xl font-bold">
-                            +{property.images.length - 6}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                  {property.images.slice(0, 6).map((image, index) => {
+                    const isLastVisible = index === 5 && property.images.length > 6;
+                    return (
+                      <div 
+                        key={index} 
+                        className="aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer group relative"
+                        onClick={() => openLightbox(index)}
+                      >
+                        <img 
+                          src={image} 
+                          alt={`Property ${index + 1}`} 
+                          className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" 
+                        />
+                        {isLastVisible && (
+                          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+                            <span className="text-white text-2xl font-bold">
+                              +{property.images.length - 6}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -381,23 +454,29 @@ export const PropertyDetailsPage: React.FC = () => {
           <div className="space-y-2 sm:space-y-6 w-full min-w-0 px-2 sm:px-0">
             {/* Status Card */}
             <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg p-2 sm:p-4 w-full">
-              <div className="flex items-center justify-between mb-2 gap-1.5 sm:gap-2">
+              <div className="flex items-center justify-between mb-3 gap-1.5 sm:gap-2">
                 <h3 className="font-semibold text-xs sm:text-base text-foreground truncate min-w-0">Status</h3>
-                <Button variant="ghost" size="sm" onClick={() => handleEdit('Status', property)} className="flex-shrink-0 p-1 sm:p-2">
-                  <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
-                </Button>
               </div>
-              <div className="flex items-center justify-between gap-1.5 sm:gap-2 mb-1.5 sm:mb-2">
-                <span className="text-xs sm:text-sm text-muted-foreground truncate min-w-0">Current Status</span>
-                <Badge variant={property.status === 'listed' ? 'success' : 'default'} className="text-xs flex-shrink-0 whitespace-nowrap px-1.5 py-0.5">
-                  {property.status === 'listed' ? 'Listed' : 'Unlisted'}
-                </Badge>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs sm:text-sm text-foreground">List Property</span>
+                  <Switch 
+                    checked={property.status === 'listed'} 
+                    onCheckedChange={handleStatusToggle}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+                  <span className="text-xs sm:text-sm text-muted-foreground truncate min-w-0">Current Status</span>
+                  <Badge variant={property.status === 'listed' ? 'success' : 'default'} className="text-xs flex-shrink-0 whitespace-nowrap px-1.5 py-0.5">
+                    {property.status === 'listed' ? 'Listed' : 'Unlisted'}
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground break-words">Last updated: {property.lastUpdated}</p>
               </div>
-              <p className="text-xs text-muted-foreground break-words">Last updated: {property.lastUpdated}</p>
             </div>
 
             {/* Property Score Card */}
-            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg p-2 sm:p-4 w-full">
+            <div className="bg-card border-0 sm:border border-border rounded-none sm:rounded-lg p-2 sm:p-4 w-full cursor-pointer hover:bg-muted/50 transition-colors" onClick={() => setScoreModalOpen(true)}>
               <h3 className="font-semibold text-xs sm:text-base text-foreground mb-2 flex items-center gap-1.5 sm:gap-2 truncate">
                 <Star className="w-3.5 h-3.5 sm:w-5 sm:h-5 flex-shrink-0" />
                 <span className="truncate">Property Score</span>
@@ -415,10 +494,7 @@ export const PropertyDetailsPage: React.FC = () => {
                   Your property content is {property.score >= 80 ? 'Excellent' : property.score >= 60 ? 'Good' : 'Bad'}
                 </span>
               </p>
-              <div className="flex gap-1.5 sm:gap-2">
-                <Button variant="outline" size="sm" className="flex-1 text-xs px-2" onClick={handleViewScore}>View</Button>
-                <Button variant="outline" size="sm" className="flex-1 text-xs px-2" onClick={handleViewScoreSummary}>Summary</Button>
-              </div>
+              <p className="text-xs text-center text-muted-foreground">Click to view detailed breakdown</p>
             </div>
 
             {/* Homeowner Card */}
@@ -470,35 +546,60 @@ export const PropertyDetailsPage: React.FC = () => {
 
       {/* Lightbox */}
       {lightboxOpen && (
-        <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/95 flex flex-col">
           <button
             onClick={() => setLightboxOpen(false)}
-            className="absolute top-4 right-4 text-white hover:text-gray-300"
+            className="absolute top-4 right-4 text-white hover:text-gray-300 z-10"
           >
             <X className="w-8 h-8" />
           </button>
           <button
             onClick={prevImage}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:text-gray-300"
+            className="absolute left-4 top-1/2 -translate-y-1/2 text-white hover:text-gray-300 z-10"
           >
             <ChevronLeft className="w-12 h-12" />
           </button>
           <button
             onClick={nextImage}
-            className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-gray-300"
+            className="absolute right-4 top-1/2 -translate-y-1/2 text-white hover:text-gray-300 z-10"
           >
             <ChevronRight className="w-12 h-12" />
           </button>
-          <img
-            src={property.images[currentImageIndex]}
-            alt={`Property ${currentImageIndex + 1}`}
-            className="max-w-full max-h-[90vh] object-contain"
-          />
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-white text-sm">
-          {currentImageIndex + 1} / {property.images.length}
+          <div className="flex-1 flex items-center justify-center p-4">
+            <img
+              src={property.images[currentImageIndex]}
+              alt={`Property ${currentImageIndex + 1}`}
+              className="max-w-full max-h-[70vh] object-contain"
+            />
+          </div>
+          <div className="bg-black/80 backdrop-blur-sm p-6 space-y-3">
+            <div className="text-center text-white text-sm mb-4">
+              {currentImageIndex + 1} / {property.images.length}
+            </div>
+            <div className="max-w-2xl mx-auto space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-400">Category:</span>
+                <Badge variant="default" className="text-xs">
+                  {currentImageIndex === 0 ? 'Living Room' : currentImageIndex === 1 ? 'Bedroom' : 'Exterior'}
+                </Badge>
+                {currentImageIndex === 0 && (
+                  <Badge variant="success" className="text-xs">Cover Image</Badge>
+                )}
+              </div>
+              <div>
+                <span className="text-sm text-gray-400">Description: </span>
+                <span className="text-sm text-white">
+                  {currentImageIndex === 0 
+                    ? 'Spacious living area with modern furnishings and natural lighting'
+                    : currentImageIndex === 1 
+                    ? 'Comfortable bedroom with queen-sized bed and premium linens'
+                    : 'Beautiful exterior view showcasing the property architecture'}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-    )}
+      )}
 
       {/* Edit Modal */}
       <EditPropertyModal
@@ -524,6 +625,92 @@ export const PropertyDetailsPage: React.FC = () => {
         propertyName={property.name}
         connectedChannels={property.connectedChannels}
       />
+
+      {/* Status Toggle Confirmation */}
+      <Dialog open={statusToggleOpen} onOpenChange={setStatusToggleOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirm Status Change</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to {pendingStatus === 'listed' ? 'list' : 'unlist'} this property?
+              {pendingStatus === 'unlisted' && ' This will make it unavailable for bookings.'}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-0">
+            <Button variant="outline" onClick={() => setStatusToggleOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={confirmStatusChange}>
+              Confirm
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Property Score Modal */}
+      <Dialog open={scoreModalOpen} onOpenChange={setScoreModalOpen}>
+        <DialogContent className="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Star className="w-5 h-5 text-primary" />
+              Property Score Breakdown
+            </DialogTitle>
+            <DialogDescription>
+              Your property score is calculated based on the completeness of each section
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            {/* Score Summary */}
+            <div className="bg-muted rounded-lg p-4 text-center">
+              <div className="text-5xl font-bold text-primary mb-2">{property.score}</div>
+              <div className="text-sm text-muted-foreground mb-3">out of 100</div>
+              <div className="text-sm">
+                <span className={`font-medium ${
+                  property.score >= 80 ? 'text-success' : 
+                  property.score >= 60 ? 'text-warning' : 
+                  'text-danger'
+                }`}>
+                  {getPropertyCompleteness().completeCount} of {getPropertyCompleteness().totalCount} sections complete
+                </span>
+              </div>
+            </div>
+
+            {/* Section Breakdown */}
+            <div className="space-y-2">
+              <h4 className="font-semibold text-sm text-foreground mb-3">Section Status</h4>
+              {getPropertyCompleteness().sections.map((section, index) => (
+                <div key={index} className="flex items-center justify-between p-3 bg-card border border-border rounded-lg">
+                  <span className="text-sm font-medium text-foreground">{section.name}</span>
+                  <div className="flex items-center gap-2">
+                    {section.complete ? (
+                      <>
+                        <Badge variant="success" className="text-xs">Complete</Badge>
+                        <CheckCircle className="w-4 h-4 text-success" />
+                      </>
+                    ) : (
+                      <>
+                        <Badge variant="default" className="text-xs">Incomplete</Badge>
+                        <AlertCircle className="w-4 h-4 text-muted-foreground" />
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Score Calculation */}
+            <div className="bg-muted/50 rounded-lg p-4 space-y-2">
+              <h4 className="font-semibold text-sm text-foreground">How is the score calculated?</h4>
+              <p className="text-xs text-muted-foreground">
+                Score = (Complete Sections / Total Sections) × 100
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Current: ({getPropertyCompleteness().completeCount} / {getPropertyCompleteness().totalCount}) × 100 = {getPropertyCompleteness().calculatedScore}
+              </p>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
