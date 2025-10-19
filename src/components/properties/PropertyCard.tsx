@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 
 interface PropertyCardProps {
   property: Property;
-  viewMode: 'grid' | 'list';
+  viewMode: 'grid' | 'list' | 'list-mobile';
   onView: (property: Property) => void;
   onDuplicate: (property: Property) => void;
   onDelete: (property: Property) => void;
@@ -31,34 +31,138 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     vrbo: '🏡',
   };
 
-  if (viewMode === 'list') {
+  // Mobile/Tablet Card View
+  if (viewMode === 'list-mobile') {
     return (
-      <div className="flex items-center gap-4 p-4 bg-card border border-border rounded-lg hover:shadow-md transition-shadow cursor-pointer" onClick={() => onView(property)}>
-        <img
-          src={property.images[0]}
-          alt={property.name}
-          className="w-24 h-20 object-cover rounded-md flex-shrink-0"
-        />
-        <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-foreground truncate">{property.name}</h3>
-          <div className="flex items-center gap-2 mt-1">
-            <Badge variant="default" className="text-xs">
+      <div className="bg-card border border-border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+        <div className="flex gap-3 p-4">
+          <img
+            src={property.images[0]}
+            alt={property.name}
+            className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-md flex-shrink-0 cursor-pointer"
+            onClick={() => onView(property)}
+          />
+          <div className="flex-1 min-w-0">
+            <h3 
+              className="font-semibold text-foreground text-sm sm:text-base mb-1 cursor-pointer hover:text-primary"
+              onClick={() => onView(property)}
+            >
+              {property.name}
+            </h3>
+            <p className="text-xs text-muted-foreground mb-2">
               {getPropertyTypeLabel(property.propertyType)}
-            </Badge>
-            <div className="flex items-center gap-1 text-muted-foreground text-xs">
-              <MapPin className="w-3 h-3" />
-              <span>{property.location.city}, {property.location.state}</span>
+            </p>
+            <div className="flex items-center gap-1 text-muted-foreground text-xs mb-2">
+              <MapPin className="w-3 h-3 flex-shrink-0" />
+              <span className="truncate">{property.location.city}, {property.location.state}</span>
             </div>
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              <Badge className={`${getPropertyStatusColor(property.status)} text-white text-xs`}>
+                {property.status === 'listed' ? 'Listed' : 'Unlisted'}
+              </Badge>
+              <Badge className={`${getCleaningStatusColor(property.cleaningStatus)} text-white text-xs`}>
+                {property.cleaningStatus.replace('_', ' ')}
+              </Badge>
+            </div>
+            {property.connectedChannels.length > 0 && (
+              <div className="flex gap-1.5 items-center">
+                <span className="text-xs text-muted-foreground">Channels:</span>
+                {property.connectedChannels.map(channel => (
+                  <span key={channel} className="text-base" title={channel}>
+                    {channelIcons[channel]}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="flex flex-col gap-2 flex-shrink-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => onView(property)}
+              className="h-8 w-8"
+            >
+              <Eye className="w-4 h-4" />
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-8 w-8">
+                  ⋮
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => onDuplicate(property)}>
+                  <Copy className="w-4 h-4 mr-2" />
+                  Duplicate
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onDelete(property)} className="text-danger">
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <Badge className={`${getPropertyStatusColor(property.status)} text-white text-xs font-medium`}>
+      </div>
+    );
+  }
+
+  // Desktop List View (Table Row)
+  if (viewMode === 'list') {
+    return (
+      <div className="grid grid-cols-12 gap-4 p-4 border-b border-border hover:bg-muted/30 transition-colors items-center">
+        {/* Image */}
+        <div className="col-span-1">
+          <img
+            src={property.images[0]}
+            alt={property.name}
+            className="w-16 h-12 object-cover rounded cursor-pointer"
+            onClick={() => onView(property)}
+          />
+        </div>
+        
+        {/* Property Name */}
+        <div className="col-span-3">
+          <h3 
+            className="font-medium text-foreground cursor-pointer hover:text-primary truncate"
+            onClick={() => onView(property)}
+          >
+            {property.name}
+          </h3>
+        </div>
+        
+        {/* Type */}
+        <div className="col-span-1">
+          <span className="text-sm text-foreground">
+            {getPropertyTypeLabel(property.propertyType)}
+          </span>
+        </div>
+        
+        {/* Location */}
+        <div className="col-span-2">
+          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+            <MapPin className="w-3 h-3 flex-shrink-0" />
+            <span className="truncate">{property.location.city}, {property.location.state}</span>
+          </div>
+        </div>
+        
+        {/* Listing Status */}
+        <div className="col-span-2">
+          <Badge className={`${getPropertyStatusColor(property.status)} text-white text-xs`}>
             {property.status === 'listed' ? 'Listed' : 'Unlisted'}
           </Badge>
+        </div>
+        
+        {/* Cleaning Status */}
+        <div className="col-span-1">
           <Badge className={`${getCleaningStatusColor(property.cleaningStatus)} text-white text-xs`}>
             {property.cleaningStatus.replace('_', ' ')}
           </Badge>
-          {property.connectedChannels.length > 0 && (
+        </div>
+        
+        {/* Channels */}
+        <div className="col-span-1">
+          {property.connectedChannels.length > 0 ? (
             <div className="flex gap-1">
               {property.connectedChannels.map(channel => (
                 <span key={channel} className="text-base" title={channel}>
@@ -66,29 +170,40 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
                 </span>
               ))}
             </div>
+          ) : (
+            <span className="text-xs text-muted-foreground">-</span>
           )}
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-            <Button variant="ghost" size="icon" className="flex-shrink-0">
-              ⋮
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDuplicate(property); }}>
-              <Copy className="w-4 h-4 mr-2" />
-              Duplicate
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={(e) => { e.stopPropagation(); onDelete(property); }} className="text-danger">
-              <Trash2 className="w-4 h-4 mr-2" />
-              Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        
+        {/* Actions */}
+        <div className="col-span-1 flex justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon">
+                ⋮
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={() => onView(property)}>
+                <Eye className="w-4 h-4 mr-2" />
+                View
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onDuplicate(property)}>
+                <Copy className="w-4 h-4 mr-2" />
+                Duplicate
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onDelete(property)} className="text-danger">
+                <Trash2 className="w-4 h-4 mr-2" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
     );
   }
 
+  // Grid View
   return (
     <div className="bg-card border border-border rounded-lg overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer group" onClick={() => onView(property)}>
       <div className="relative overflow-hidden">

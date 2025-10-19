@@ -45,6 +45,7 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
       isCover: index === 0
     }))
   );
+  const [newImageUrl, setNewImageUrl] = useState('');
 
   const [selectedIndex, setSelectedIndex] = useState(0);
 
@@ -60,6 +61,44 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
     });
   };
 
+  const handleRemoveImage = (index: number) => {
+    setImageData(prev => {
+      const updated = prev.filter((_, i) => i !== index);
+      // If removed image was cover and there are still images, make first one cover
+      if (imageData[index].isCover && updated.length > 0) {
+        updated[0].isCover = true;
+      }
+      return updated;
+    });
+    // Adjust selected index if needed
+    if (selectedIndex >= imageData.length - 1) {
+      setSelectedIndex(Math.max(0, imageData.length - 2));
+    }
+  };
+
+  const handleAddImage = () => {
+    if (newImageUrl.trim()) {
+      const newImage: ImageData = {
+        url: newImageUrl.trim(),
+        description: '',
+        category: 'Other',
+        isCover: imageData.length === 0
+      };
+      setImageData(prev => [...prev, newImage]);
+      setNewImageUrl('');
+    } else {
+      // Mock add for demo
+      const mockImage = `https://images.unsplash.com/photo-${Date.now()}?w=800&h=600&fit=crop`;
+      const newImage: ImageData = {
+        url: mockImage,
+        description: '',
+        category: 'Other',
+        isCover: imageData.length === 0
+      };
+      setImageData(prev => [...prev, newImage]);
+    }
+  };
+
   const handleSave = () => {
     // In a real app, this would save the image data
     console.log('Saving image data:', imageData);
@@ -72,7 +111,7 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
         <DialogHeader className="p-6 pb-4">
           <DialogTitle>Manage Property Images</DialogTitle>
           <DialogDescription>
-            Add descriptions, categorize images, and select a cover image
+            Add descriptions, categorize images, select a cover image, and manage your gallery
           </DialogDescription>
         </DialogHeader>
 
@@ -80,12 +119,17 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pb-6">
             {/* Image Grid */}
             <div className="space-y-4">
-              <h3 className="font-semibold text-foreground">Images ({images.length})</h3>
+              <div className="flex items-center justify-between">
+                <h3 className="font-semibold text-foreground">Images ({imageData.length})</h3>
+                <Button onClick={handleAddImage} size="sm" variant="outline">
+                  Add Image
+                </Button>
+              </div>
               <div className="grid grid-cols-2 gap-3 max-h-[500px] overflow-y-auto pr-2">
                 {imageData.map((img, index) => (
                   <div
                     key={index}
-                    className={`relative aspect-video rounded-lg overflow-hidden cursor-pointer border-2 transition-all ${
+                    className={`relative aspect-video rounded-lg overflow-hidden cursor-pointer border-2 transition-all group ${
                       selectedIndex === index
                         ? 'border-primary ring-2 ring-primary/20'
                         : 'border-transparent hover:border-muted'
@@ -97,6 +141,16 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
                       alt={`Property ${index + 1}`}
                       className="w-full h-full object-cover"
                     />
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleRemoveImage(index);
+                      }}
+                      className="absolute top-2 right-2 bg-danger text-danger-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      title="Remove image"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
                     {img.isCover && (
                       <div className="absolute top-2 left-2">
                         <Badge className="bg-primary text-primary-foreground flex items-center gap-1">
@@ -120,62 +174,66 @@ export const ImageManagementModal: React.FC<ImageManagementModalProps> = ({
             {/* Image Details */}
             <div className="space-y-4 sticky top-0">
               <h3 className="font-semibold text-foreground">
-                Image Details ({selectedIndex + 1}/{images.length})
+                Image Details ({selectedIndex + 1}/{imageData.length})
               </h3>
               
-              {/* Preview */}
-              <div className="aspect-video rounded-lg overflow-hidden bg-muted">
-                <img
-                  src={imageData[selectedIndex].url}
-                  alt={`Property ${selectedIndex + 1}`}
-                  className="w-full h-full object-cover"
-                />
-              </div>
+              {imageData.length > 0 && (
+                <>
+                  {/* Preview */}
+                  <div className="aspect-video rounded-lg overflow-hidden bg-muted">
+                    <img
+                      src={imageData[selectedIndex].url}
+                      alt={`Property ${selectedIndex + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
 
-              {/* Form */}
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Input
-                    id="description"
-                    placeholder="Add a description for this image"
-                    value={imageData[selectedIndex].description}
-                    onChange={(e) => handleUpdateImage(selectedIndex, 'description', e.target.value)}
-                  />
-                </div>
+                  {/* Form */}
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="description">Description</Label>
+                      <Input
+                        id="description"
+                        placeholder="Add a description for this image"
+                        value={imageData[selectedIndex].description}
+                        onChange={(e) => handleUpdateImage(selectedIndex, 'description', e.target.value)}
+                      />
+                    </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="category">Category</Label>
-                  <Select
-                    value={imageData[selectedIndex].category}
-                    onValueChange={(value) => handleUpdateImage(selectedIndex, 'category', value)}
-                  >
-                    <SelectTrigger id="category">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {imageCategories.map(cat => (
-                        <SelectItem key={cat} value={cat}>
-                          {cat}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="category">Category</Label>
+                      <Select
+                        value={imageData[selectedIndex].category}
+                        onValueChange={(value) => handleUpdateImage(selectedIndex, 'category', value)}
+                      >
+                        <SelectTrigger id="category">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {imageCategories.map(cat => (
+                            <SelectItem key={cat} value={cat}>
+                              {cat}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    id="cover"
-                    checked={imageData[selectedIndex].isCover}
-                    onChange={(e) => handleUpdateImage(selectedIndex, 'isCover', e.target.checked)}
-                    className="w-4 h-4 rounded border-border"
-                  />
-                  <Label htmlFor="cover" className="cursor-pointer">
-                    Set as cover image
-                  </Label>
-                </div>
-              </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        id="cover"
+                        checked={imageData[selectedIndex].isCover}
+                        onChange={(e) => handleUpdateImage(selectedIndex, 'isCover', e.target.checked)}
+                        className="w-4 h-4 rounded border-border"
+                      />
+                      <Label htmlFor="cover" className="cursor-pointer">
+                        Set as cover image
+                      </Label>
+                    </div>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
