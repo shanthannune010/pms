@@ -131,10 +131,10 @@ export const PropertyDetailsPage: React.FC = () => {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="bg-card border-b border-border overflow-x-auto">
+      <div className="bg-card border-b border-border">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="w-full justify-start min-w-max sm:min-w-0">
+            <TabsList className="w-full justify-start flex-wrap gap-1">
               <TabsTrigger value="details" className="text-xs sm:text-sm">Details</TabsTrigger>
               <TabsTrigger value="settings" className="text-xs sm:text-sm">Settings</TabsTrigger>
               <TabsTrigger value="calendar" className="text-xs sm:text-sm">Calendar</TabsTrigger>
