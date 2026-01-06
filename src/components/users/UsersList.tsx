@@ -1,8 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Search, Plus, ChevronDown, MoreVertical, Eye, Edit, Trash2, Key, UserPlus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { users as initialUsers, User, UserRole, getRoleLabel, updateUser, deleteUser } from '@/data/dummyData';
+import { User, UserRole, getRoleLabel, updateUser, deleteUser } from '@/data/dummyData';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/common/Badge';
 import { Avatar } from '@/components/common/Avatar';
@@ -11,6 +11,7 @@ import { EditUserModal } from './EditUserModal';
 import { ViewUserModal } from './ViewUserModal';
 import { DeleteUserModal } from '@/components/users/DeleteUserModal';
 import { useToastContext } from '@/contexts/ToastContext';
+import { workingSupabaseService } from '@/lib/workingSupabaseService';
 
 export const UsersList: React.FC = () => {
   const { showToast } = useToastContext();
@@ -23,7 +24,50 @@ export const UsersList: React.FC = () => {
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [viewingUser, setViewingUser] = useState<User | null>(null);
   const [deletingUser, setDeletingUser] = useState<User | null>(null);
-  const [users, setUsers] = useState<User[]>(initialUsers);
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Convert Supabase user to our User format
+  const convertSupabaseUser = (supabaseUser: any): User => {
+    return {
+      id: supabaseUser.id,
+      fullName: supabaseUser.full_name,
+      email: supabaseUser.email,
+      phone: supabaseUser.phone,
+      role: supabaseUser.role as UserRole,
+      status: supabaseUser.status ? 'active' : 'inactive',
+      avatar: '', // Default avatar
+      avatarColor: '#3B82F6', // Default color
+      createdDate: supabaseUser.created_at,
+      lastLogin: new Date().toISOString(),
+      passwordChangedDate: supabaseUser.updated_at,
+      assignedProperties: supabaseUser.assigned_properties || []
+    };
+  };
+
+  // Fetch users from database
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        setLoading(true);
+        const result = await workingSupabaseService.getUsers();
+        
+        if (result.success && result.users) {
+          const convertedUsers = result.users.map(convertSupabaseUser);
+          setUsers(convertedUsers);
+        } else {
+          showToast('error', result.error || 'Failed to fetch users');
+        }
+      } catch (error) {
+        console.error('Error fetching users:', error);
+        showToast('error', 'An error occurred while fetching users');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUsers();
+  }, [showToast]);
 
   // Filtered and sorted users
   const filteredUsers = useMemo(() => {
@@ -47,19 +91,73 @@ export const UsersList: React.FC = () => {
     return filteredUsers.slice(startIndex, startIndex + itemsPerPage);
   }, [filteredUsers, currentPage, itemsPerPage]);
 
-  const handleStatusToggle = (userId: string, currentStatus: 'active' | 'inactive') => {
+  const handleStatusToggle = async (userId: string, currentStatus: 'active' | 'inactive') => {
     const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
-    updateUser(userId, { status: newStatus });
-    setUsers([...initialUsers]);
-    showToast('success', `User ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`);
+    
+    try {
+      const result = await workingSupabaseService.updateUser(userId, { 
+        status: newStatus === 'active' 
+      });
+      
+      if (result.success) {
+        // Update local state for better UX
+        setUsers(prevUsers => 
+          prevUsers.map(user => 
+            user.id === userId ? { ...user, status: newStatus } : user
+          )
+        );
+        showToast('success', `User ${newStatus === 'active' ? 'activated' : 'deactivated'} successfully`);
+      } else {
+        showToast('error', result.error || 'Failed to update user status');
+      }
+    } catch (error) {
+      console.error('Error updating user status:', error);
+      showToast('error', 'An error occurred while updating user status');
+    }
   };
 
-  const handleDelete = (userId: string) => {
-    deleteUser(userId);
-    setUsers([...initialUsers]);
-    setDeletingUser(null);
-    showToast('success', 'User deleted successfully');
+  const handleDelete = async (userId: string) => {
+    try {
+      const result = await workingSupabaseService.deleteUser(userId);
+      
+      if (result.success) {
+        // Remove from local state for better UX
+        setUsers(prevUsers => prevUsers.filter(user => user.id !== userId));
+        setDeletingUser(null);
+        showToast('success', 'User deleted successfully');
+      } else {
+        showToast('error', result.error || 'Failed to delete user');
+      }
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      showToast('error', 'An error occurred while deleting user');
+    }
   };
+
+  const refreshUsers = async () => {
+    try {
+      const result = await workingSupabaseService.getUsers();
+      if (result.success && result.users) {
+        const convertedUsers = result.users.map(convertSupabaseUser);
+        setUsers(convertedUsers);
+      }
+    } catch (error) {
+      console.error('Error refreshing users:', error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="animate-fade-in space-y-6">
+        <div className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+            <p className="text-muted-foreground">Loading users...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="animate-fade-in space-y-6">
@@ -81,11 +179,9 @@ export const UsersList: React.FC = () => {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Roles</SelectItem>
-              <SelectItem value="super_admin">Super Admin</SelectItem>
-              <SelectItem value="general_manager">General Manager</SelectItem>
-              <SelectItem value="reservation_manager">Reservation Manager</SelectItem>
-              <SelectItem value="owner">Owner</SelectItem>
-              <SelectItem value="staff">Staff</SelectItem>
+              <SelectItem value="Property Manager">Property Manager</SelectItem>
+              <SelectItem value="Tenant">Tenant</SelectItem>
+              <SelectItem value="Maintenance">Maintenance</SelectItem>
             </SelectContent>
           </Select>
           <Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as any)}>
@@ -303,7 +399,7 @@ export const UsersList: React.FC = () => {
         <AddUserModal
           onClose={() => setShowAddModal(false)}
           onSuccess={() => {
-            setUsers([...initialUsers]);
+            refreshUsers();
             setShowAddModal(false);
           }}
         />
@@ -313,7 +409,7 @@ export const UsersList: React.FC = () => {
           user={editingUser}
           onClose={() => setEditingUser(null)}
           onSuccess={() => {
-            setUsers([...initialUsers]);
+            refreshUsers();
             setEditingUser(null);
           }}
         />

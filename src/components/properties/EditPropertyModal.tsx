@@ -20,6 +20,7 @@ interface EditPropertyModalProps {
   section: string;
   data: any;
   onSave: (data: any) => void;
+  loading?: boolean;
 }
 
 export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
@@ -28,6 +29,7 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
   section,
   data,
   onSave,
+  loading = false,
 }) => {
   const { showToast } = useToastContext();
   const [formData, setFormData] = useState(data);
@@ -1069,16 +1071,22 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                   <Label htmlFor="firstName">First Name</Label>
                   <Input
                     id="firstName"
-                    value={formData.ownerFirstName || ''}
-                    onChange={(e) => setFormData({ ...formData, ownerFirstName: e.target.value })}
+                    value={formData.homeowner?.firstName || ''}
+                    onChange={(e) => setFormData({ 
+                      ...formData, 
+                      homeowner: { ...formData.homeowner, firstName: e.target.value }
+                    })}
                   />
                 </div>
                 <div>
                   <Label htmlFor="lastName">Last Name</Label>
                   <Input
                     id="lastName"
-                    value={formData.ownerLastName || ''}
-                    onChange={(e) => setFormData({ ...formData, ownerLastName: e.target.value })}
+                    value={formData.homeowner?.lastName || ''}
+                    onChange={(e) => setFormData({ 
+                      ...formData, 
+                      homeowner: { ...formData.homeowner, lastName: e.target.value }
+                    })}
                   />
                 </div>
               </div>
@@ -1087,8 +1095,11 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                 <Input
                   id="email"
                   type="email"
-                  value={formData.ownerEmail || ''}
-                  onChange={(e) => setFormData({ ...formData, ownerEmail: e.target.value })}
+                  value={formData.homeowner?.email || ''}
+                  onChange={(e) => setFormData({ 
+                    ...formData, 
+                    homeowner: { ...formData.homeowner, email: e.target.value }
+                  })}
                 />
               </div>
               <div>
@@ -1096,16 +1107,22 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
                 <Input
                   id="phone"
                   type="tel"
-                  value={formData.ownerPhone || ''}
-                  onChange={(e) => setFormData({ ...formData, ownerPhone: e.target.value })}
+                  value={formData.homeowner?.phone || ''}
+                  onChange={(e) => setFormData({ 
+                    ...formData, 
+                    homeowner: { ...formData.homeowner, phone: e.target.value }
+                  })}
                 />
               </div>
               <div>
                 <Label htmlFor="notes">Notes</Label>
                 <Textarea
                   id="notes"
-                  value={formData.ownerNotes || ''}
-                  onChange={(e) => setFormData({ ...formData, ownerNotes: e.target.value })}
+                  value={formData.homeowner?.notes || ''}
+                  onChange={(e) => setFormData({ 
+                    ...formData, 
+                    homeowner: { ...formData.homeowner, notes: e.target.value }
+                  })}
                   rows={3}
                 />
               </div>
@@ -1183,7 +1200,9 @@ export const EditPropertyModal: React.FC<EditPropertyModalProps> = ({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={handleSave}>Save Changes</Button>
+          <Button onClick={handleSave} disabled={loading}>
+            {loading ? 'Saving...' : 'Save Changes'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

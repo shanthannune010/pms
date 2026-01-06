@@ -3,7 +3,8 @@ import { Modal } from '@/components/common/Modal';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/ui/button';
 import { useToastContext } from '@/contexts/ToastContext';
-import { addUser, UserRole, properties } from '@/data/dummyData';
+import { UserRole, properties } from '@/data/dummyData';
+import { workingSupabaseService } from '@/lib/workingSupabaseService';
 import { Mail, Phone, User } from 'lucide-react';
 
 interface AddUserModalProps {
@@ -29,7 +30,7 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({ onClose, onSuccess }
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const showPropertyAssignment = ['general_manager', 'reservation_manager', 'staff'].includes(formData.role);
+  const showPropertyAssignment = ['Property Manager', 'Tenant', 'Maintenance'].includes(formData.role);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -55,31 +56,32 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({ onClose, onSuccess }
 
     setLoading(true);
     
-    setTimeout(() => {
-      const colors = ['#8B5CF6', '#3B82F6', '#14B8A6', '#22C55E', '#64748B', '#EC4899', '#F59E0B'];
-      const nameParts = formData.fullName.split(' ');
-      const initials = nameParts.map(n => n[0]).join('').substring(0, 2).toUpperCase();
-
-      const newUser = {
-        id: `user-${Date.now()}`,
-        fullName: formData.fullName,
+    try {
+      const userData = {
+        full_name: formData.fullName,
         email: formData.email,
         phone: formData.phone,
         role: formData.role,
-        status: formData.status,
-        avatar: initials,
-        avatarColor: colors[Math.floor(Math.random() * colors.length)],
-        createdDate: new Date().toISOString().split('T')[0],
-        lastLogin: new Date().toISOString().split('T')[0],
-        passwordChangedDate: new Date().toISOString().split('T')[0],
-        assignedProperties: formData.assignedProperties,
+        status: formData.status === 'active',
+        company_id: 'default-company-id', // You can make this dynamic based on your needs
+        password: sendInvitation ? 'temp-password-123' : formData.password, // Use temp password for invitations
+        confirm_password: sendInvitation ? 'temp-password-123' : formData.confirmPassword, // Use temp password for invitations
       };
 
-      addUser(newUser);
-      showToast('success', sendInvitation ? 'User added and invitation sent!' : 'User added successfully!');
+      const result = await workingSupabaseService.addUser(userData);
+
+      if (result.success) {
+        showToast('success', sendInvitation ? 'User added and invitation sent!' : 'User added successfully!');
+        onSuccess();
+      } else {
+        showToast('error', result.error || 'Failed to add user');
+      }
+    } catch (error) {
+      console.error('Error adding user:', error);
+      showToast('error', 'An error occurred while adding user');
+    } finally {
       setLoading(false);
-      onSuccess();
-    }, 1000);
+    }
   };
 
   return (
@@ -141,11 +143,9 @@ export const AddUserModal: React.FC<AddUserModalProps> = ({ onClose, onSuccess }
             onChange={(e) => setFormData({ ...formData, role: e.target.value as UserRole, assignedProperties: [] })}
             className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
-            <option value="super_admin">Super Admin</option>
-            <option value="general_manager">General Manager</option>
-            <option value="reservation_manager">Reservation Manager</option>
-            <option value="owner">Owner</option>
-            <option value="staff">Staff</option>
+            <option value="Property Manager">Property Manager</option>
+            <option value="Tenant">Tenant</option>
+            <option value="Maintenance">Maintenance</option>
           </select>
         </div>
 

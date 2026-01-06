@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Modal } from '@/components/common/Modal';
 import { Input } from '@/components/common/Input';
 import { Button } from '@/components/ui/button';
 import { useToastContext } from '@/contexts/ToastContext';
-import { updateUser, User, UserRole, properties } from '@/data/dummyData';
+import { User, UserRole } from '@/data/dummyData';
+import { Property } from '@/data/propertyData';
+import { workingSupabaseService, WorkingPropertyData } from '@/lib/workingSupabaseService';
 import { Mail, Phone, User as UserIcon } from 'lucide-react';
 
 interface EditUserModalProps {
@@ -15,6 +17,8 @@ interface EditUserModalProps {
 export const EditUserModal: React.FC<EditUserModalProps> = ({ user, onClose, onSuccess }) => {
   const { showToast } = useToastContext();
   const [loading, setLoading] = useState(false);
+  const [properties, setProperties] = useState<Property[]>([]);
+  const [loadingProperties, setLoadingProperties] = useState(false);
   
   const [formData, setFormData] = useState({
     fullName: user.fullName,
@@ -27,7 +31,46 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({ user, onClose, onS
 
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const showPropertyAssignment = ['general_manager', 'reservation_manager', 'staff'].includes(formData.role);
+  const showPropertyAssignment = ['Property Manager', 'Tenant', 'Maintenance'].includes(formData.role);
+
+  // Fetch properties from API
+  useEffect(() => {
+    const fetchProperties = async () => {
+      if (!showPropertyAssignment) return;
+      
+      setLoadingProperties(true);
+      try {
+        const result = await workingSupabaseService.getProperties();
+        if (result.success && result.properties) {
+          // Transform WorkingPropertyData to Property format
+          const transformedProperties: Property[] = result.properties.map((data: WorkingPropertyData) => ({
+            id: data.id || '',
+            name: data.property_name || '',
+            propertyType: data.property_type as any || 'house',
+            location: {
+              addressMode: 'full',
+              street: data.street || '',
+              city: data.city || '',
+              state: data.state || '',
+              country: data.country || 'USA',
+              zipCode: data.zipcode?.toString() || '',
+            },
+            status: data.active_status ? 'listed' : 'unlisted',
+            cleaningStatus: 'clean',
+            images: [],
+            coverImage: data.cover_image || data.image || '',
+          }));
+          setProperties(transformedProperties);
+        }
+      } catch (error) {
+        console.error('Error fetching properties:', error);
+      } finally {
+        setLoadingProperties(false);
+      }
+    };
+
+    fetchProperties();
+  }, [showPropertyAssignment]);
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
@@ -47,12 +90,31 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({ user, onClose, onS
 
     setLoading(true);
     
-    setTimeout(() => {
-      updateUser(user.id, formData);
-      showToast('success', 'User updated successfully!');
+    try {
+      const userData = {
+        full_name: formData.fullName,
+        email: formData.email,
+        phone: formData.phone,
+        role: formData.role,
+        status: formData.status === 'active',
+        company_id: 'default-company-id', // You can make this dynamic based on your needs
+        assigned_properties: formData.assignedProperties,
+      };
+
+      const result = await workingSupabaseService.updateUser(user.id, userData);
+
+      if (result.success) {
+        showToast('success', 'User updated successfully!');
+        onSuccess();
+      } else {
+        showToast('error', result.error || 'Failed to update user');
+      }
+    } catch (error) {
+      console.error('Error updating user:', error);
+      showToast('error', 'An error occurred while updating user');
+    } finally {
       setLoading(false);
-      onSuccess();
-    }, 1000);
+    }
   };
 
   return (
@@ -120,44 +182,82 @@ export const EditUserModal: React.FC<EditUserModalProps> = ({ user, onClose, onS
             onChange={(e) => setFormData({ ...formData, role: e.target.value as UserRole, assignedProperties: [] })}
             className="w-full px-3 py-2 bg-background border border-input rounded-md text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
-            <option value="super_admin">Super Admin</option>
-            <option value="general_manager">General Manager</option>
-            <option value="reservation_manager">Reservation Manager</option>
-            <option value="owner">Owner</option>
-            <option value="staff">Staff</option>
+            <option value="Property Manager">Property Manager</option>
+            <option value="Tenant">Tenant</option>
+            <option value="Maintenance">Maintenance</option>
           </select>
         </div>
 
         {showPropertyAssignment && (
           <div>
-            <label className="block text-sm font-medium text-foreground mb-1.5">
-              Assigned Properties
-            </label>
-            <div className="space-y-2 max-h-40 overflow-y-auto p-2 border border-input rounded-md">
-              {properties.map((property) => (
-                <label key={property.id} className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.assignedProperties.includes(property.id)}
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setFormData({
-                          ...formData,
-                          assignedProperties: [...formData.assignedProperties, property.id],
-                        });
-                      } else {
-                        setFormData({
-                          ...formData,
-                          assignedProperties: formData.assignedProperties.filter((id) => id !== property.id),
-                        });
-                      }
-                    }}
-                    className="w-4 h-4 rounded border-input text-primary focus:ring-2 focus:ring-ring"
-                  />
-                  <span className="text-sm text-foreground">{property.name}</span>
-                </label>
-              ))}
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-sm font-medium text-foreground">
+                Assigned Properties
+              </label>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setFormData({
+                      ...formData,
+                      assignedProperties: properties.map(p => p.id),
+                    });
+                  }}
+                  className="text-xs h-7"
+                >
+                  Select All
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setFormData({
+                      ...formData,
+                      assignedProperties: [],
+                    });
+                  }}
+                  className="text-xs h-7"
+                >
+                  Deselect All
+                </Button>
+              </div>
             </div>
+            {loadingProperties ? (
+              <div className="text-sm text-muted-foreground p-2">Loading properties...</div>
+            ) : (
+              <div className="space-y-2 max-h-40 overflow-y-auto p-2 border border-input rounded-md">
+                {properties.length === 0 ? (
+                  <div className="text-sm text-muted-foreground">No properties available</div>
+                ) : (
+                  properties.map((property) => (
+                    <label key={property.id} className="flex items-center gap-2 cursor-pointer hover:bg-muted/50 p-1 rounded">
+                      <input
+                        type="checkbox"
+                        checked={formData.assignedProperties.includes(property.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setFormData({
+                              ...formData,
+                              assignedProperties: [...formData.assignedProperties, property.id],
+                            });
+                          } else {
+                            setFormData({
+                              ...formData,
+                              assignedProperties: formData.assignedProperties.filter((id) => id !== property.id),
+                            });
+                          }
+                        }}
+                        className="w-4 h-4 rounded border-input text-primary focus:ring-2 focus:ring-ring"
+                      />
+                      <span className="text-sm text-foreground">{property.name}</span>
+                    </label>
+                  ))
+                )}
+              </div>
+            )}
           </div>
         )}
 

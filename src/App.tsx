@@ -10,6 +10,8 @@ import { UsersList } from "@/components/users/UsersList";
 import Properties from "@/pages/Properties";
 import CreateProperty from "@/pages/CreateProperty";
 import { PropertyDetailsPage } from "@/components/properties/PropertyDetailsPage";
+import { Reservations } from "@/pages/Reservations";
+import { ReservationDetails } from "@/pages/ReservationDetails";
 import { ProtectedRoute } from "@/components/layout/ProtectedRoute";
 
 const App = () => (
@@ -34,15 +36,17 @@ const App = () => (
             <Route
               path="users"
               element={
-                <ProtectedRoute allowedRoles={['super_admin']}>
+                <ProtectedRoute allowedRoles={['Property Manager']}>
                   <UsersList />
                 </ProtectedRoute>
               }
             />
               <Route path="properties" element={<Properties />} />
               <Route path="properties/new" element={<CreateProperty />} />
+              <Route path="properties/:id/edit" element={<CreateProperty />} />
               <Route path="properties/:id" element={<PropertyDetailsPage />} />
-            <Route path="reservations" element={<div className="p-6">Reservations (Coming Soon)</div>} />
+            <Route path="reservations" element={<Reservations />} />
+            <Route path="reservations/:id" element={<ReservationDetails />} />
             <Route path="reports" element={<div className="p-6">Reports (Coming Soon)</div>} />
             <Route path="settings" element={<div className="p-6">Settings (Coming Soon)</div>} />
           </Route>

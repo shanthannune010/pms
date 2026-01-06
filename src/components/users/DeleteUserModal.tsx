@@ -3,6 +3,8 @@ import { Modal } from '@/components/common/Modal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/common/Input';
 import { User } from '@/data/dummyData';
+import { workingSupabaseService } from '@/lib/workingSupabaseService';
+import { useToastContext } from '@/contexts/ToastContext';
 import { AlertTriangle } from 'lucide-react';
 
 interface DeleteUserModalProps {
@@ -12,8 +14,29 @@ interface DeleteUserModalProps {
 }
 
 export const DeleteUserModal: React.FC<DeleteUserModalProps> = ({ user, onClose, onConfirm }) => {
+  const { showToast } = useToastContext();
   const [confirmText, setConfirmText] = useState('');
+  const [loading, setLoading] = useState(false);
   const isValid = confirmText === 'DELETE';
+
+  const handleDelete = async () => {
+    try {
+      setLoading(true);
+      const result = await workingSupabaseService.deleteUser(user.id);
+      
+      if (result.success) {
+        showToast('success', 'User deleted successfully');
+        onConfirm();
+      } else {
+        showToast('error', result.error || 'Failed to delete user');
+      }
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      showToast('error', 'An error occurred while deleting user');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <Modal
@@ -23,11 +46,11 @@ export const DeleteUserModal: React.FC<DeleteUserModalProps> = ({ user, onClose,
       size="md"
       footer={
         <>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} disabled={loading}>
             Cancel
           </Button>
-          <Button variant="danger" onClick={onConfirm} disabled={!isValid}>
-            Delete User
+          <Button variant="danger" onClick={handleDelete} disabled={!isValid || loading}>
+            {loading ? 'Deleting...' : 'Delete User'}
           </Button>
         </>
       }

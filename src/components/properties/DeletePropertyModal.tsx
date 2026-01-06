@@ -17,6 +17,7 @@ interface DeletePropertyModalProps {
   onConfirm: () => void;
   propertyName: string;
   connectedChannels: string[];
+  isLoading?: boolean;
 }
 
 export const DeletePropertyModal: React.FC<DeletePropertyModalProps> = ({
@@ -24,7 +25,8 @@ export const DeletePropertyModal: React.FC<DeletePropertyModalProps> = ({
   onClose,
   onConfirm,
   propertyName,
-  connectedChannels
+  connectedChannels,
+  isLoading = false,
 }) => {
   return (
     <AlertDialog open={isOpen} onOpenChange={onClose}>
@@ -68,8 +70,9 @@ export const DeletePropertyModal: React.FC<DeletePropertyModalProps> = ({
           <AlertDialogAction
             onClick={onConfirm}
             className="bg-danger text-danger-foreground hover:bg-danger/90"
+            disabled={isLoading}
           >
-            Delete Property
+            {isLoading ? 'Deleting...' : 'Delete Property'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

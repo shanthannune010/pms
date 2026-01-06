@@ -16,6 +16,7 @@ interface PropertyCardProps {
   onView: (property: Property) => void;
   onDuplicate: (property: Property) => void;
   onDelete: (property: Property) => void;
+  isLoading?: boolean; // Loading state for individual property clicks
 }
 
 export const PropertyCard: React.FC<PropertyCardProps> = ({
@@ -24,6 +25,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   onView,
   onDuplicate,
   onDelete,
+  isLoading = false,
 }) => {
   const channelIcons: Record<string, string> = {
     airbnb: '🏠',
@@ -34,18 +36,24 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   // Mobile/Tablet Card View
   if (viewMode === 'list-mobile') {
     return (
-      <div className="bg-card border border-border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+      <div className={`bg-card border border-border rounded-lg overflow-hidden hover:shadow-md transition-shadow ${
+        isLoading ? 'opacity-75' : ''
+      }`}>
         <div className="flex gap-3 p-4">
           <img
-            src={property.images[0]}
+            src={property.coverImage || property.images[0]}
             alt={property.name}
-            className="w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-md flex-shrink-0 cursor-pointer"
-            onClick={() => onView(property)}
+            className={`w-20 h-20 sm:w-24 sm:h-24 object-cover rounded-md flex-shrink-0 ${
+              isLoading ? 'cursor-wait' : 'cursor-pointer'
+            }`}
+            onClick={isLoading ? undefined : () => onView(property)}
           />
           <div className="flex-1 min-w-0">
             <h3 
-              className="font-semibold text-foreground text-sm sm:text-base mb-1 cursor-pointer hover:text-primary"
-              onClick={() => onView(property)}
+              className={`font-semibold text-foreground text-sm sm:text-base mb-1 ${
+                isLoading ? 'cursor-wait' : 'cursor-pointer hover:text-primary'
+              }`}
+              onClick={isLoading ? undefined : () => onView(property)}
             >
               {property.name}
             </h3>
@@ -110,22 +118,28 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   // Desktop List View (Table Row)
   if (viewMode === 'list') {
     return (
-      <div className="relative flex items-center gap-4 p-4 pr-16 border-b border-border hover:bg-muted/30 transition-colors">
+      <div className={`relative flex items-center gap-4 p-4 pr-16 border-b border-border transition-colors ${
+        isLoading ? 'opacity-75 bg-muted/20' : 'hover:bg-muted/30'
+      }`}>
         {/* Image */}
         <div className="w-20 flex-shrink-0">
           <img
-            src={property.images[0]}
+            src={property.coverImage || property.images[0]}
             alt={property.name}
-            className="w-16 h-12 object-cover rounded cursor-pointer"
-            onClick={() => onView(property)}
+            className={`w-16 h-12 object-cover rounded ${
+              isLoading ? 'cursor-wait' : 'cursor-pointer'
+            }`}
+            onClick={isLoading ? undefined : () => onView(property)}
           />
         </div>
         
         {/* Property Name */}
         <div className="flex-[3] min-w-0">
           <h3 
-            className="font-medium text-foreground cursor-pointer hover:text-primary truncate"
-            onClick={() => onView(property)}
+            className={`font-medium text-foreground truncate ${
+              isLoading ? 'cursor-wait' : 'cursor-pointer hover:text-primary'
+            }`}
+            onClick={isLoading ? undefined : () => onView(property)}
           >
             {property.name}
           </h3>
@@ -205,13 +219,23 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
   // Grid View
   return (
-    <div className="bg-card border border-border rounded-lg overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer group" onClick={() => onView(property)}>
+    <div 
+      className={`bg-card border border-border rounded-lg overflow-hidden hover:shadow-lg transition-all duration-200 group ${
+        isLoading ? 'cursor-wait opacity-75' : 'cursor-pointer'
+      }`} 
+      onClick={isLoading ? undefined : () => onView(property)}
+    >
       <div className="relative overflow-hidden">
         <img
-          src={property.images[0]}
+          src={property.coverImage || property.images[0]}
           alt={property.name}
           className="w-full h-52 object-cover transition-transform duration-300 group-hover:scale-105"
         />
+        {isLoading && (
+          <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+            <div className="text-white text-sm">Loading...</div>
+          </div>
+        )}
         <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
           <DropdownMenu>
             <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>

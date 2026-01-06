@@ -54,6 +54,7 @@ export interface Location {
   buildingName?: string;
   unit?: string;
   floor?: string;
+  landmark?: string;
 }
 
 export interface Pricing {
@@ -139,6 +140,9 @@ export interface Property {
   availability: Availability;
   policies: Policies;
   images: string[];
+  imageDescriptions?: string[];
+  imageCategories?: string[];
+  coverImage?: string;
   status: PropertyStatus;
   cleaningStatus: CleaningStatus;
   connectedChannels: Channel[];
@@ -151,6 +155,13 @@ export interface Property {
   registrationIssueDate?: string;
   registrationJurisdiction?: string;
   ownerId?: string;
+  homeowner?: {
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+    phone?: string;
+    notes?: string;
+  };
   createdDate: string;
   lastUpdated: string;
   description?: {

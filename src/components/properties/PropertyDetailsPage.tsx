@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { properties, getPropertyTypeLabel } from '@/data/propertyData';
+import { Property, getPropertyTypeLabel } from '@/data/propertyData';
+import { workingSupabaseService, WorkingPropertyData } from '@/lib/workingSupabaseService';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/common/Badge';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -15,6 +16,8 @@ import { useToastContext } from '@/contexts/ToastContext';
 import { EditPropertyModal } from './EditPropertyModal';
 import { ImageManagementModal } from './ImageManagementModal';
 import { DeletePropertyModal } from './DeletePropertyModal';
+import { SettingsStep } from './SettingsStep';
+import { BookingsList } from './BookingsList';
 
 export const PropertyDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -31,9 +34,222 @@ export const PropertyDetailsPage: React.FC = () => {
   const [statusToggleOpen, setStatusToggleOpen] = useState(false);
   const [pendingStatus, setPendingStatus] = useState<'listed' | 'unlisted'>('listed');
   const [scoreModalOpen, setScoreModalOpen] = useState(false);
+  const [property, setProperty] = useState<Property | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const property = properties.find(p => p.id === id);
+  // Transform WorkingPropertyData to Property format
+  const transformPropertyData = (data: WorkingPropertyData): Property => {
+    return {
+      id: data.id || '',
+      name: data.property_name || '',
+      listingType: data.listing_type as 'private_room' | 'entire_home' || 'entire_home',
+      propertyType: data.property_type as any || 'house',
+      propertySize: data.property_size || 0,
+      propertySizeUnit: data.unit || 'sqft',
+      occupancy: data.occupancy || 1,
+      location: {
+        addressMode: 'full',
+        street: data.street || '',
+        city: data.city || '',
+        state: data.state || '',
+        country: data.country || '',
+        zipCode: data.zipcode?.toString() || '',
+        latitude: data.latitude,
+        longitude: data.longitude,
+      },
+      rooms: data.room_type ? [{
+        id: 'room-1',
+        type: data.room_type as any,
+        name: data.room_name || 'Main Room',
+        isShared: data.shared_room || false,
+        beds: data.bed_type?.map((bed, index) => ({ id: `bed-${index}`, type: bed as any })) || [],
+      }] : [],
+      amenities: data.popular_amenities || [],
+      pricing: {
+        weekdayPrice: data.weekday_price || 0,
+        weekendPrice: data.weekend_price || 0,
+        cleaningFee: data.cleaning_fee || 0,
+        cleaningFeeType: 'per_night',
+        extraPersonFee: 0,
+        securityDeposit: data.security_deposit || 0,
+        weeklyDiscount: 0,
+        monthlyDiscount: 0,
+        markupMarkdown: 0,
+        currency: 'USD',
+      },
+      availability: {
+        minStay: data.min_stay || 1,
+        maxStay: data.max_stay || 30,
+        bookingCategory: 'instant',
+      },
+      policies: {
+        checkIn: {
+          startTime: data.check_in_start || '15:00',
+          endTime: data.check_in_end || '22:00',
+          autoBlockBefore: data.auto_block_night_before || false,
+          doorCode: data.door_code,
+          lockCode: data.lock_code,
+        },
+        checkOut: {
+          time: data.check_out || '11:00',
+          autoBlockAfter: data.auto_block_night_after || false,
+        },
+        arrival: {
+          entryMethod: data.early_method || 'Door code',
+          backupEntryMethod: data.backup_entry_method,
+          additionalInstructions: data.additional_instructions,
+          luggageStorage: data.luggage_storage,
+          checkoutInstructions: data.check_out_instructions,
+        },
+        houseRules: {
+          suitableForChildren: data.suitable_for_children || false,
+          suitableForInfants: data.suitable_for_infants || false,
+          allowPets: data.allow_pets || false,
+          allowSmoking: data.allow_smoking || false,
+          allowParties: data.allow_parties || false,
+          quietTime: data.quiet_place || false,
+          minGuestAge: data.guests_minimum_age || 18,
+          additionalRules: data.additional_house_rules,
+        },
+        cancellation: {
+          type: data.policy_type as any || 'flexible',
+          fee: data.cancellation_fee as any || 'first_night',
+          applyToManual: data.manual_reservations || false,
+        },
+      },
+      images: data.images ? data.images.split(',') : (data.image ? [data.image] : []),
+      imageDescriptions: data.image_descriptions ? data.image_descriptions.split(',') : [],
+      imageCategories: data.image_categories ? data.image_categories.split(',') : [],
+      coverImage: data.cover_image,
+      description: {
+        title: data.title || '',
+        summary: data.summary || '',
+        space: data.space || '',
+        neighborhood: data.neighborhood || '',
+      },
+      status: data.active_status ? 'listed' : 'unlisted',
+      cleaningStatus: 'clean', // Default value since it's not in WorkingPropertyData
+      connectedChannels: [], // Default empty array
+      nickname: data.nickname,
+      tags: data.tags ? data.tags.split(',').map(tag => tag.trim()) : [],
+      score: 0, // Default value
+      homeowner: {
+        firstName: data.homeowner_first_name,
+        lastName: data.homeowner_last_name,
+        email: data.homeowner_email,
+        phone: data.homeowner_phone,
+        notes: data.homeowner_notes,
+      },
+      legalEntity: data.legal_entity,
+      rentalAgreement: data.rental_agreement,
+      registrationNumber: data.registration_number,
+      registrationIssueDate: data.registration_issue_date,
+      registrationJurisdiction: data.registration_jurisdiction,
+      createdDate: new Date().toISOString().split('T')[0],
+      lastUpdated: new Date().toISOString().split('T')[0],
+    };
+  };
 
+  // Fetch property data from Supabase
+  const fetchPropertyData = async () => {
+    if (!id) {
+      setError('No property ID provided');
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    
+    try {
+      console.log('PropertyDetailsPage: Fetching property details for:', id);
+      // Add a small retry mechanism for newly created properties
+      let retries = 3;
+      let result;
+      
+      while (retries > 0) {
+        result = await workingSupabaseService.getPropertyById(id);
+        if (result.success && result.property) {
+          break;
+        }
+        if (retries > 1) {
+          // Wait a bit before retrying (property might still be saving)
+          await new Promise(resolve => setTimeout(resolve, 500));
+        }
+        retries--;
+      }
+      
+      if (result && result.success && result.property) {
+        console.log('PropertyDetailsPage: Property details fetched successfully:', result.property);
+        const transformedProperty = transformPropertyData(result.property);
+        console.log('PropertyDetailsPage: Transformed property details:', transformedProperty);
+        setProperty(transformedProperty);
+      } else {
+        console.error('PropertyDetailsPage: Failed to fetch property details:', result?.error);
+        setError(result?.error || 'Failed to fetch property details. The property may still be saving. Please try again.');
+      }
+    } catch (err) {
+      console.error('PropertyDetailsPage: Error fetching property details:', err);
+      setError(err instanceof Error ? err.message : 'An unexpected error occurred');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Refresh property data without loading state (for modal updates)
+  const refreshPropertyData = async () => {
+    if (!id) return;
+    
+    try {
+      console.log('PropertyDetailsPage: Refreshing property data for:', id);
+      const result = await workingSupabaseService.getPropertyById(id);
+      
+      if (result.success && result.property) {
+        console.log('PropertyDetailsPage: Property data refreshed successfully:', result.property);
+        const transformedProperty = transformPropertyData(result.property);
+        console.log('PropertyDetailsPage: Transformed refreshed property:', transformedProperty);
+        setProperty(transformedProperty);
+      } else {
+        console.error('PropertyDetailsPage: Failed to refresh property data:', result.error);
+      }
+    } catch (err) {
+      console.error('PropertyDetailsPage: Error refreshing property data:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchPropertyData();
+  }, [id]);
+
+  // Loading state
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-foreground mb-2">Loading Property...</h2>
+          <p className="text-muted-foreground">Please wait while we fetch the property details.</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Error state
+  if (error) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-foreground mb-2">Error Loading Property</h2>
+          <p className="text-muted-foreground mb-4">{error}</p>
+          <Button onClick={() => navigate('/properties')}>Back to Properties</Button>
+        </div>
+      </div>
+    );
+  }
+
+  // Property not found
   if (!property) {
     return (
       <div className="flex items-center justify-center h-96">
@@ -49,9 +265,31 @@ export const PropertyDetailsPage: React.FC = () => {
     setDeleteModalOpen(true);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
+    if (!property?.id) {
+      showToast('error', 'No property ID found');
+      return;
+    }
+
+    setDeleting(true);
+    try {
+      console.log('PropertyDetailsPage: Deleting property:', property.id);
+      const result = await workingSupabaseService.deleteProperty(property.id);
+      
+      if (result.success) {
+        console.log('PropertyDetailsPage: Property deleted successfully');
     showToast('success', 'Property deleted successfully');
     navigate('/properties');
+      } else {
+        console.error('PropertyDetailsPage: Failed to delete property:', result.error);
+        showToast('error', result.error || 'Failed to delete property');
+      }
+    } catch (err) {
+      console.error('PropertyDetailsPage: Error deleting property:', err);
+      showToast('error', err instanceof Error ? err.message : 'An unexpected error occurred');
+    } finally {
+      setDeleting(false);
+    }
   };
 
   const openLightbox = (index: number) => {
@@ -73,9 +311,117 @@ export const PropertyDetailsPage: React.FC = () => {
     setEditModalOpen(true);
   };
 
-  const handleSaveEdit = (data: any) => {
-    // In a real app, this would update the property data
-    console.log('Saving data:', data);
+  const handleSaveEdit = async (data: any) => {
+    if (!property?.id) {
+      showToast('error', 'No property ID found');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      console.log('PropertyDetailsPage: Saving edit data:', data);
+      
+      // Transform the data to match WorkingPropertyData format
+      const updates: Partial<WorkingPropertyData> = {};
+      
+      // Map the edited data to Supabase fields based on the section
+      if (editSection === 'Property Information') {
+        updates.property_name = data.name;
+        updates.property_type = data.propertyType;
+        updates.listing_type = data.listingType;
+        updates.property_size = data.propertySize;
+        updates.unit = data.propertySizeUnit;
+        updates.occupancy = data.occupancy;
+      } else if (editSection === 'Location') {
+        updates.street = data.location?.street;
+        updates.city = data.location?.city;
+        updates.state = data.location?.state;
+        updates.country = data.location?.country;
+        updates.zipcode = data.location?.zipCode ? parseFloat(data.location.zipCode) : undefined;
+        updates.latitude = data.location?.latitude;
+        updates.longitude = data.location?.longitude;
+      } else if (editSection === 'Pricing & Availability') {
+        updates.weekday_price = data.pricing?.weekdayPrice;
+        updates.weekend_price = data.pricing?.weekendPrice;
+        updates.cleaning_fee = data.pricing?.cleaningFee;
+        updates.security_deposit = data.pricing?.securityDeposit;
+        updates.min_stay = data.availability?.minStay;
+        updates.max_stay = data.availability?.maxStay;
+      } else if (editSection === 'Rooms & Beds') {
+        // Handle rooms data - convert to comma-separated strings for Supabase
+        if (data.rooms && data.rooms.length > 0) {
+          const firstRoom = data.rooms[0]; // Assuming single room for now
+          updates.room_type = firstRoom.type;
+          updates.room_name = firstRoom.name;
+          updates.shared_room = firstRoom.isShared;
+          if (firstRoom.beds && firstRoom.beds.length > 0) {
+            updates.bed_type = firstRoom.beds.map((bed: any) => bed.type);
+          }
+        }
+      } else if (editSection === 'Amenities') {
+        // Convert amenities array to comma-separated string
+        updates.popular_amenities = data.amenities || [];
+      } else if (editSection === 'Description') {
+        // Handle description fields
+        updates.title = data.description?.title;
+        updates.summary = data.description?.summary;
+        updates.space = data.description?.space;
+        updates.neighborhood = data.description?.neighborhood;
+      } else if (editSection === 'Policies') {
+        updates.check_in_start = data.policies?.checkIn?.startTime;
+        updates.check_in_end = data.policies?.checkIn?.endTime;
+        updates.check_out = data.policies?.checkOut?.time;
+        updates.suitable_for_children = data.policies?.houseRules?.suitableForChildren;
+        updates.suitable_for_infants = data.policies?.houseRules?.suitableForInfants;
+        updates.allow_pets = data.policies?.houseRules?.allowPets;
+        updates.allow_smoking = data.policies?.houseRules?.allowSmoking;
+        updates.allow_parties = data.policies?.houseRules?.allowParties;
+        updates.quiet_place = data.policies?.houseRules?.quietTime;
+        updates.guests_minimum_age = data.policies?.houseRules?.minGuestAge;
+        updates.additional_house_rules = data.policies?.houseRules?.additionalRules;
+        updates.policy_type = data.policies?.cancellation?.type;
+        updates.cancellation_fee = data.policies?.cancellation?.fee;
+        updates.manual_reservations = data.policies?.cancellation?.applyToManual;
+      } else if (editSection === 'Homeowner') {
+        // Handle homeowner fields
+        updates.homeowner_first_name = data.homeowner?.firstName;
+        updates.homeowner_last_name = data.homeowner?.lastName;
+        updates.homeowner_email = data.homeowner?.email;
+        updates.homeowner_phone = data.homeowner?.phone;
+        updates.homeowner_notes = data.homeowner?.notes;
+      } else if (editSection === 'Legal Information') {
+        // Handle legal information fields
+        updates.legal_entity = data.legalEntity;
+        updates.rental_agreement = data.rentalAgreement;
+        updates.registration_number = data.registrationNumber;
+        updates.registration_issue_date = data.registrationIssueDate;
+        updates.registration_jurisdiction = data.registrationJurisdiction;
+      }
+      
+      console.log('PropertyDetailsPage: Updates to save:', updates);
+      
+      // Save to Supabase
+      const result = await workingSupabaseService.updateProperty(property.id, updates);
+      
+      if (result.success) {
+        console.log('PropertyDetailsPage: Successfully saved edit data');
+        showToast('success', `${editSection} updated successfully`);
+        
+        // Refresh property data
+        await fetchPropertyData();
+        
+        // Close the edit modal
+        setEditModalOpen(false);
+      } else {
+        console.error('PropertyDetailsPage: Failed to save edit data:', result.error);
+        showToast('error', result.error || 'Failed to save changes');
+      }
+    } catch (err) {
+      console.error('PropertyDetailsPage: Error saving edit data:', err);
+      showToast('error', err instanceof Error ? err.message : 'An unexpected error occurred');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleStatusToggle = (checked: boolean) => {
@@ -134,7 +480,7 @@ export const PropertyDetailsPage: React.FC = () => {
               <div className="flex gap-2 flex-shrink-0">
                 <Button variant="outline" size="sm">
                   <ExternalLink className="w-4 h-4 mr-1" />
-                  View on Website
+                  Property Lookbook
                 </Button>
                 <Button variant="outline" size="sm" onClick={() => navigate(`/properties/${id}/edit`)}>
                   <Edit className="w-4 h-4 mr-1" />
@@ -202,9 +548,9 @@ export const PropertyDetailsPage: React.FC = () => {
       </div>
 
       {/* Navigation Tabs */}
-      <div className="bg-card border-b border-border overflow-x-auto">
-        <div className="w-full">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <div className="bg-card border-b border-border overflow-x-auto">
+          <div className="w-full">
             <TabsList className="w-full justify-start min-w-max px-2 sm:px-6 lg:px-8 gap-1">
               <TabsTrigger value="details" className="text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">Details</TabsTrigger>
               <TabsTrigger value="settings" className="text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">Settings</TabsTrigger>
@@ -212,12 +558,12 @@ export const PropertyDetailsPage: React.FC = () => {
               <TabsTrigger value="bookings" className="text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">Bookings</TabsTrigger>
               <TabsTrigger value="reviews" className="text-xs sm:text-sm whitespace-nowrap px-2 sm:px-3">Reviews</TabsTrigger>
             </TabsList>
-          </Tabs>
+          </div>
         </div>
-      </div>
 
-      <div className="w-full px-0 sm:px-6 lg:px-8 py-3 sm:py-8">
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-0 sm:gap-6 w-full">
+        <div className="w-full px-0 sm:px-6 lg:px-8 py-3 sm:py-8">
+          <TabsContent value="details" className="mt-0">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-0 sm:gap-6 w-full">
           {/* Main Content */}
           <div className="xl:col-span-2 space-y-2 sm:space-y-6 w-full min-w-0 px-2 sm:px-0">
             {/* Image Gallery */}
@@ -233,19 +579,41 @@ export const PropertyDetailsPage: React.FC = () => {
               </div>
               <div className="p-2 sm:p-4 w-full">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-4 w-full">
-                  {property.images.slice(0, 6).map((image, index) => {
+                  {(() => {
+                    // Sort images to show cover image first
+                    const sortedImages = [...property.images];
+                    const coverImageIndex = property.coverImage ? property.images.indexOf(property.coverImage) : -1;
+                    
+                    if (coverImageIndex > 0) {
+                      // Move cover image to front
+                      sortedImages.splice(coverImageIndex, 1);
+                      sortedImages.unshift(property.coverImage);
+                    }
+                    
+                    return sortedImages.slice(0, 6).map((image, index) => {
+                      const originalIndex = property.images.indexOf(image);
                     const isLastVisible = index === 5 && property.images.length > 6;
+                      const isCoverImage = property.coverImage === image;
+                      
                     return (
                       <div 
-                        key={index} 
+                          key={originalIndex} 
                         className="aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer group relative"
-                        onClick={() => openLightbox(index)}
+                          onClick={() => openLightbox(originalIndex)}
                       >
                         <img 
                           src={image} 
-                          alt={`Property ${index + 1}`} 
+                            alt={`Property ${originalIndex + 1}`} 
                           className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105" 
                         />
+                          {isCoverImage && (
+                            <div className="absolute top-2 left-2">
+                              <Badge variant="success" className="text-xs flex items-center gap-1">
+                                <Star className="w-3 h-3 fill-current" />
+                                Cover
+                              </Badge>
+                            </div>
+                          )}
                         {isLastVisible && (
                           <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
                             <span className="text-white text-2xl font-bold">
@@ -255,7 +623,8 @@ export const PropertyDetailsPage: React.FC = () => {
                         )}
                       </div>
                     );
-                  })}
+                    });
+                  })()}
                 </div>
               </div>
             </div>
@@ -508,10 +877,20 @@ export const PropertyDetailsPage: React.FC = () => {
                   <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
                 </Button>
               </div>
-              {property.ownerId ? (
+              {property.homeowner?.firstName || property.homeowner?.lastName ? (
                 <div className="space-y-1 w-full min-w-0">
-                  <p className="text-xs sm:text-sm text-foreground break-words overflow-wrap">Owner ID: {property.ownerId}</p>
-                  <p className="text-xs text-muted-foreground break-words overflow-wrap">email@domain.com</p>
+                  <p className="text-xs sm:text-sm text-foreground break-words overflow-wrap">
+                    {property.homeowner.firstName} {property.homeowner.lastName}
+                  </p>
+                  {property.homeowner.email && (
+                    <p className="text-xs text-muted-foreground break-words overflow-wrap">{property.homeowner.email}</p>
+                  )}
+                  {property.homeowner.phone && (
+                    <p className="text-xs text-muted-foreground break-words overflow-wrap">{property.homeowner.phone}</p>
+                  )}
+                  {property.homeowner.notes && (
+                    <p className="text-xs text-muted-foreground break-words overflow-wrap">{property.homeowner.notes}</p>
+                  )}
                 </div>
               ) : (
                 <div className="space-y-1">
@@ -542,7 +921,29 @@ export const PropertyDetailsPage: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
+          </TabsContent>
+
+          <TabsContent value="settings" className="mt-0">
+            <SettingsStep propertyId={property?.id} />
+          </TabsContent>
+
+          <TabsContent value="calendar" className="mt-0">
+            <div className="text-center py-12 text-muted-foreground">
+              <p>Calendar view coming soon...</p>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="bookings" className="mt-0">
+            <BookingsList propertyId={property?.id} />
+          </TabsContent>
+
+          <TabsContent value="reviews" className="mt-0">
+            <div className="text-center py-12 text-muted-foreground">
+              <p>Reviews view coming soon...</p>
+            </div>
+          </TabsContent>
+        </div>
+      </Tabs>
 
       {/* Lightbox */}
       {lightboxOpen && (
@@ -580,20 +981,16 @@ export const PropertyDetailsPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <span className="text-sm text-gray-400">Category:</span>
                 <Badge variant="default" className="text-xs">
-                  {currentImageIndex === 0 ? 'Living Room' : currentImageIndex === 1 ? 'Bedroom' : 'Exterior'}
+                  {property.imageCategories?.[currentImageIndex] || 'Other'}
                 </Badge>
-                {currentImageIndex === 0 && (
+                {property.coverImage === property.images[currentImageIndex] && (
                   <Badge variant="success" className="text-xs">Cover Image</Badge>
                 )}
               </div>
               <div>
                 <span className="text-sm text-gray-400">Description: </span>
                 <span className="text-sm text-white">
-                  {currentImageIndex === 0 
-                    ? 'Spacious living area with modern furnishings and natural lighting'
-                    : currentImageIndex === 1 
-                    ? 'Comfortable bedroom with queen-sized bed and premium linens'
-                    : 'Beautiful exterior view showcasing the property architecture'}
+                  {property.imageDescriptions?.[currentImageIndex] || 'No description available'}
                 </span>
               </div>
             </div>
@@ -608,13 +1005,19 @@ export const PropertyDetailsPage: React.FC = () => {
         section={editSection}
         data={editData}
         onSave={handleSaveEdit}
+        loading={saving}
       />
 
       {/* Image Management Modal */}
       <ImageManagementModal
         isOpen={imageManagementOpen}
-        onClose={() => setImageManagementOpen(false)}
+        onClose={async () => {
+          setImageManagementOpen(false);
+          // Refresh property data to reflect any changes made in the modal
+          await refreshPropertyData();
+        }}
         images={property.images}
+        propertyId={property.id}
       />
 
       {/* Delete Confirmation Modal */}
@@ -624,6 +1027,7 @@ export const PropertyDetailsPage: React.FC = () => {
         onConfirm={confirmDelete}
         propertyName={property.name}
         connectedChannels={property.connectedChannels}
+        isLoading={deleting}
       />
 
       {/* Status Toggle Confirmation */}

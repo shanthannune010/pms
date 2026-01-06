@@ -25,12 +25,12 @@ export const Sidebar: React.FC = () => {
   const location = useLocation();
 
   const menuItems = [
-    { icon: Home, label: 'Dashboard', path: '/dashboard', roles: ['super_admin', 'general_manager', 'reservation_manager', 'owner', 'staff'] },
-    { icon: Users, label: 'Users', path: '/users', roles: ['super_admin'] },
-    { icon: Building2, label: 'Properties', path: '/properties', roles: ['super_admin', 'general_manager', 'owner'] },
-    { icon: Calendar, label: 'Reservations', path: '/reservations', roles: ['super_admin', 'general_manager', 'reservation_manager'] },
-    { icon: FileText, label: 'Reports', path: '/reports', roles: ['super_admin', 'general_manager', 'owner'] },
-    { icon: Settings, label: 'Settings', path: '/settings', roles: ['super_admin', 'general_manager'] },
+    { icon: Home, label: 'Dashboard', path: '/dashboard', roles: ['Property Manager', 'Tenant', 'Maintenance'] },
+    { icon: Users, label: 'Users', path: '/users', roles: ['Property Manager'] },
+    { icon: Building2, label: 'Properties', path: '/properties', roles: ['Property Manager', 'Tenant'] },
+    { icon: Calendar, label: 'Reservations', path: '/reservations', roles: ['Property Manager', 'Tenant'] },
+    { icon: FileText, label: 'Reports', path: '/reports', roles: ['Property Manager', 'Tenant'] },
+    { icon: Settings, label: 'Settings', path: '/settings', roles: ['Property Manager'] },
   ];
 
   const filteredItems = menuItems.filter(item => 

@@ -129,9 +129,9 @@ export const Login: React.FC = () => {
           <div className="mt-6 p-4 bg-muted/50 rounded-md">
             <p className="text-xs font-medium text-muted-foreground mb-2">Demo Credentials:</p>
             <div className="space-y-1 text-xs text-muted-foreground">
-              <p>• Super Admin: superadmin@pms.com / admin123</p>
-              <p>• Manager: manager@pms.com / manager123</p>
-              <p>• Reservations: reservations@pms.com / reservations123</p>
+              <p>• Property Manager: superadmin@pms.com / 12345</p>
+              <p>• Tenant: manager@pms.com / 12345</p>
+              <p>• Maintenance: reservations@pms.com / 12345</p>
             </div>
           </div>
         </div>

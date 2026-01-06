@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { User, validCredentials } from '@/data/dummyData';
-import { users } from '@/data/dummyData';
+import { User } from '@/data/dummyData';
+import { workingSupabaseService, User as SupabaseUser } from '@/lib/workingSupabaseService';
 
 interface AuthContextType {
   user: User | null;
@@ -22,19 +22,36 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {
-    const credentials = validCredentials.find(
-      cred => cred.email === email && cred.password === password
-    );
-
-    if (credentials) {
-      const userData = users.find(u => u.email === email);
-      if (userData) {
+    try {
+      // Use Supabase login service
+      const result = await workingSupabaseService.login({ email, password });
+      
+      if (result.success && result.user) {
+        // Convert Supabase user to our User format
+        const userData: User = {
+          id: result.user.id,
+          fullName: result.user.full_name,
+          email: result.user.email,
+          phone: result.user.phone,
+          role: result.user.role as any, // Map to the role from database
+          status: result.user.status ? 'active' : 'inactive',
+          avatar: '', // Default avatar
+          avatarColor: '#3B82F6', // Default color
+          createdDate: result.user.created_at,
+          lastLogin: new Date().toISOString(),
+          passwordChangedDate: result.user.updated_at,
+          assignedProperties: result.user.assigned_properties
+        };
+        
         setUser(userData);
         localStorage.setItem('currentUser', JSON.stringify(userData));
         return true;
       }
+      return false;
+    } catch (error) {
+      console.error('Login error:', error);
+      return false;
     }
-    return false;
   };
 
   const logout = () => {

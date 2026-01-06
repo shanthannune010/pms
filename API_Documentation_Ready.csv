@@ -1,0 +1,134 @@
+"Category","Method","Endpoint","Description","Request Method","Headers Required","Query Parameters","Request Body","Response Success","Response Error","Postman Example","Full URL with Headers"
+"Authentication","Login","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?email=eq.{email}&password=eq.{password}&status=eq.true","User login authentication","GET","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8","email (string), password (string)","N/A","{ ""success"": true, ""user"": { ""id"": ""..."", ""full_name"": ""..."", ""email"": ""..."", ... } }","{ ""success"": false, ""error"": ""Invalid email or password"" }","GET https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?email=eq.user@example.com&password=eq.password123&status=eq.true","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?email=eq.user@example.com&password=eq.password123&status=eq.true"
+"Users","Get All Users","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?select=*&order=created_at.desc","Fetch all users from database","GET","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8","select (string, optional), order (string, optional)","N/A","[{ ""id"": ""..."", ""full_name"": ""..."", ""email"": ""..."", ""phone"": ""..."", ""role"": ""..."", ""status"": true, ""company_id"": ""..."", ""created_at"": ""..."", ""updated_at"": ""..."" }]","{ ""message"": ""Error message"" }","GET https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?select=*&order=created_at.desc","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?select=*&order=created_at.desc"
+"Users","Get User By ID","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?id=eq.{userId}&select=*","Fetch a single user by ID","GET","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8","id (string, required) - Replace {userId} with actual ID","N/A","{ ""id"": ""..."", ""full_name"": ""..."", ""email"": ""..."", ""phone"": ""..."", ""role"": ""..."", ""status"": true, ""company_id"": ""..."", ""created_at"": ""..."", ""updated_at"": ""..."" }","{ ""message"": ""Error message"" }","GET https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?id=eq.123&select=*","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?id=eq.123&select=*"
+"Users","Create User","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users","Create a new user","POST","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Content-Type: application/json
+Prefer: return=representation","N/A","{
+  ""full_name"": ""John Doe"",
+  ""email"": ""john@example.com"",
+  ""phone"": ""+1234567890"",
+  ""role"": ""admin"",
+  ""status"": true,
+  ""company_id"": ""company-123"",
+  ""password"": ""password123"",
+  ""confirm_password"": ""password123""
+}","{ ""id"": ""..."", ""full_name"": ""..."", ""email"": ""..."", ... }","{ ""message"": ""Error message"" }","POST https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users"
+"Users","Update User","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?id=eq.{userId}","Update an existing user","PATCH","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Content-Type: application/json
+Prefer: return=representation","id (string, required) - Replace {userId} with actual ID","{
+  ""full_name"": ""Updated Name"",
+  ""email"": ""newemail@example.com"",
+  ""phone"": ""+1234567890"",
+  ""role"": ""user"",
+  ""status"": false,
+  ""company_id"": ""company-456""
+}","{ ""id"": ""..."", ""full_name"": ""Updated Name"", ... }","{ ""message"": ""Error message"" }","PATCH https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?id=eq.123","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?id=eq.123"
+"Users","Delete User","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?id=eq.{userId}","Delete a user by ID","DELETE","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8","id (string, required) - Replace {userId} with actual ID","N/A","204 No Content","{ ""message"": ""Error message"" }","DELETE https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?id=eq.123","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/users?id=eq.123"
+"Properties","Get All Properties","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?select=*","Fetch all properties from database","GET","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8","select (string, optional), order (string, optional)","N/A","[{ ""id"": ""..."", ""property_name"": ""..."", ""property_type"": ""..."", ""listing_type"": ""..."", ... }]","{ ""message"": ""Error message"" }","GET https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?select=*","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?select=*"
+"Properties","Get Property By ID","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?id=eq.{propertyId}&select=*","Fetch a single property by ID","GET","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8","id (string, required) - Replace {propertyId} with actual ID","N/A","{
+  ""id"": ""..."",
+  ""property_name"": ""..."",
+  ""property_type"": ""..."",
+  ""listing_type"": ""..."",
+  ""property_size"": 1000,
+  ""unit"": ""sqft"",
+  ""occupancy"": 4,
+  ""street"": ""..."",
+  ""city"": ""..."",
+  ""state"": ""..."",
+  ""country"": ""..."",
+  ""zipcode"": 12345,
+  ""latitude"": 25.7617,
+  ""longitude"": -80.1918
+}","{ ""message"": ""Error message"" }","GET https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?id=eq.123&select=*","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?id=eq.123&select=*"
+"Properties","Create Property","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties","Create a new property","POST","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Content-Type: application/json
+Prefer: return=representation","N/A","{
+  ""property_name"": ""Beach House"",
+  ""listing_type"": ""entire_home"",
+  ""property_type"": ""house"",
+  ""property_size"": 2000,
+  ""unit"": ""sqft"",
+  ""occupancy"": 6,
+  ""street"": ""123 Main St"",
+  ""city"": ""Miami"",
+  ""state"": ""FL"",
+  ""country"": ""USA"",
+  ""zipcode"": 33139,
+  ""latitude"": 25.7617,
+  ""longitude"": -80.1918,
+  ""weekday_price"": 150,
+  ""weekend_price"": 200,
+  ""cleaning_fee"": 50,
+  ""security_deposit"": 500,
+  ""min_stay"": 2,
+  ""max_stay"": 30,
+  ""active_status"": true
+}","{ ""id"": ""..."", ""property_name"": ""..."", ... }","{ ""message"": ""Error message"" }","POST https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties"
+"Properties","Update Property","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?id=eq.{propertyId}","Update an existing property","PATCH","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Content-Type: application/json
+Prefer: return=representation","id (string, required) - Replace {propertyId} with actual ID","{
+  ""property_name"": ""Updated Name"",
+  ""weekday_price"": 175,
+  ""weekend_price"": 225,
+  ""active_status"": false
+}","{ ""id"": ""..."", ""property_name"": ""Updated Name"", ... }","{ ""message"": ""Error message"" }","PATCH https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?id=eq.123","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?id=eq.123"
+"Properties","Delete Property","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?id=eq.{propertyId}","Delete a property by ID","DELETE","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8","id (string, required) - Replace {propertyId} with actual ID","N/A","204 No Content","{ ""message"": ""Error message"" }","DELETE https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?id=eq.123","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/properties?id=eq.123"
+"Property Settings","Get Property Settings","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/property_settings?property_id=eq.{propertyId}&select=*","Fetch property settings by property ID","GET","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8","property_id (string, required) - Replace {propertyId} with actual ID","N/A","{
+  ""id"": ""..."",
+  ""property_id"": ""..."",
+  ""min_stay"": 2,
+  ""max_stay"": 30,
+  ""booking_category"": ""instant"",
+  ""tax_class"": ""..."",
+  ""revenue_share_type"": ""..."",
+  ""service_fee_amount"": 10,
+  ""host_percent"": 80
+}","{ ""message"": ""Error message"" }","GET https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/property_settings?property_id=eq.123&select=*","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/property_settings?property_id=eq.123&select=*"
+"Property Settings","Create Property Settings","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/property_settings","Create new property settings","POST","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Content-Type: application/json
+Prefer: return=representation","N/A","{
+  ""property_id"": ""123"",
+  ""min_stay"": 2,
+  ""max_stay"": 30,
+  ""booking_category"": ""instant"",
+  ""tax_class"": ""standard"",
+  ""revenue_share_type"": ""percentage"",
+  ""service_fee_amount"": 10,
+  ""host_percent"": 80,
+  ""min_nightly_rate"": 100,
+  ""base_occupancy"": 4,
+  ""extra_guest_rate"": 20,
+  ""cleaning_fee_settings"": 50
+}","{ ""id"": ""..."", ""property_id"": ""..."", ... }","{ ""message"": ""Error message"" }","POST https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/property_settings","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/property_settings"
+"Property Settings","Update Property Settings","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/property_settings?property_id=eq.{propertyId}","Update property settings","PATCH","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Content-Type: application/json
+Prefer: return=representation","property_id (string, required) - Replace {propertyId} with actual ID","{
+  ""min_stay"": 3,
+  ""max_stay"": 60,
+  ""service_fee_amount"": 15,
+  ""host_percent"": 85
+}","{ ""id"": ""..."", ""property_id"": ""..."", ""min_stay"": 3, ... }","{ ""message"": ""Error message"" }","PATCH https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/property_settings?property_id=eq.123","https://ijiqzeyjzhjynzuegkkn.supabase.co/rest/v1/property_settings?property_id=eq.123"
+"Storage","Upload Image","https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/images/{filePath}","Upload an image to Supabase Storage","POST","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Content-Type: multipart/form-data","filePath (string, required) - e.g., ""images/1234567890-abc123.jpg""","Binary file data (multipart/form-data)","{ ""Key"": ""images/1234567890-abc123.jpg"", ""Location"": ""https://...supabase.co/storage/v1/object/public/images/..."" }","{ ""message"": ""Error message"" }","POST https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/images/images/photo.jpg","https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/images/images/photo.jpg"
+"Storage","Get Public Image URL","https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/public/images/{filePath}","Get public URL for an image","GET","N/A (public endpoint)","filePath (string, required)","N/A","Image file (binary)","404 Not Found","GET https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/public/images/images/photo.jpg","https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/public/images/images/photo.jpg"
+"Storage","Delete Image","https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/images/{filePath}","Delete an image from storage","DELETE","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8","filePath (string, required)","N/A","200 OK or 204 No Content","{ ""message"": ""Error message"" }","DELETE https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/images/images/photo.jpg","https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/images/images/photo.jpg"
+"Storage","List Images","https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/list/images?prefix={prefix}","List all images in a folder","GET","apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImlqaXF6ZXlqemhqeW56dWVna2tuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjEyMjQ3NzIsImV4cCI6MjA3NjgwMDc3Mn0.s7bvfHxsCXyhD-0mYA_t3XL8ckin775g50Ns00Ugcl8","prefix (string, optional) - folder path","N/A","[{ ""name"": ""image1.jpg"", ""id"": ""..."", ""updated_at"": ""..."", ""created_at"": ""..."", ""last_accessed_at"": ""..."", ""metadata"": {} }]","{ ""message"": ""Error message"" }","GET https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/list/images?prefix=images/","https://ijiqzeyjzhjynzuegkkn.supabase.co/storage/v1/object/list/images?prefix=images/"

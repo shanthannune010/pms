@@ -103,20 +103,56 @@ export const LocationStep: React.FC<LocationStepProps> = ({ data, onChange }) =>
             </div>
           </div>
 
+          <div>
+            <Label htmlFor="landmark">Landmark (Optional)</Label>
+            <Input
+              id="landmark"
+              value={location.landmark || ''}
+              onChange={(e) =>
+                onChange({ ...data, location: { ...location, landmark: e.target.value } })
+              }
+              placeholder="Near Central Park, Next to Starbucks, etc."
+            />
+          </div>
+
           {/* Map Preview */}
           <div className="mt-4">
             <Label>Map Preview</Label>
             <div className="mt-2 aspect-video bg-muted rounded-lg border border-border overflow-hidden">
-              <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                <div className="text-center">
-                  <svg className="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  <p className="text-sm">Interactive map will display here</p>
-                  <p className="text-xs mt-1">{location.city}, {location.state}</p>
+              {location.latitude && location.longitude ? (
+                <iframe
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                  src={`https://www.google.com/maps/embed/v1/place?key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY || 'YOUR_API_KEY'}&q=${location.latitude},${location.longitude}`}
+                />
+              ) : location.city && location.state ? (
+                <iframe
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                  src={`https://www.google.com/maps/embed/v1/place?key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY || 'YOUR_API_KEY'}&q=${encodeURIComponent(`${location.street || ''} ${location.city}, ${location.state} ${location.zipCode || ''}`.trim())}`}
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-muted-foreground">
+                  <div className="text-center">
+                    <svg className="w-12 h-12 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <p className="text-sm">Enter address to view map</p>
+                    {location.city && location.state && (
+                      <p className="text-xs mt-1">{location.city}, {location.state}</p>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
